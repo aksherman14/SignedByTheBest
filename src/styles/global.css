@@ -381,12 +381,12 @@ h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
 
 /* Brand logo (raster with baked navy background, edges faded into the page) */
 .logo img {
-  height: 70px; margin-left: -14px; width: auto;
+  height: 64px; margin-left: -10px; width: auto;
   -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, #000 70%, transparent 100%);
   mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, #000 70%, transparent 100%);
 }
 .footer-logo {
-  width: 260px; height: auto; margin-bottom: 10px;
+  width: 320px; height: auto; margin-bottom: 10px;
   -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%);
   mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%);
 }
