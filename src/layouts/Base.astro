@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE } from '../config';
+import { SITE, TIPS_ON } from '../config';
 import StampModal from '../components/StampModal.astro';
 import Social from '../components/Social.astro';
 
@@ -15,9 +15,10 @@ const links = [
   ['/gallery', 'Signed'],
   ['/episodes', 'Episodes'],
   ['/vote', 'Fan vote'],
-  ['/support', 'Buy a stamp'],
+  ...(TIPS_ON ? [['/support', 'Buy a stamp']] : []),
   ['/donate', 'Donate an item'],
   ['/about', 'About'],
+  ['/contact', 'Contact'],
 ];
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
@@ -104,7 +105,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
         <div class="footer-follow">
           <span class="eyebrow">Follow the mission</span>
           <Social labels />
-          {SITE.contactEmail && <a href={`mailto:${SITE.contactEmail}`}>Contact</a>}
+          {SITE.contactEmail && <a class="mono" style="font-size:.85rem" href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>}
         </div>
       </div>
     </footer>

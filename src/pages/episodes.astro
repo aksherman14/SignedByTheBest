@@ -18,12 +18,18 @@ import { SOCIAL } from '../config';
   </section>
   <section style="padding-top:0">
     <div class="wrap episodes">
+      {episodes.length === 0 && (
+        <div class="glass glow reveal" style="padding:28px">
+          <h3>Episode 1 is on its way</h3>
+          <p style="color:var(--muted); margin:0">Subscribe so you don't miss the first mail day.</p>
+        </div>
+      )}
       {episodes.map((ep) => (
         <article class="glass glow episode reveal">
           <div class="video">
             {ep.youtubeId
               ? <iframe src={`https://www.youtube-nocookie.com/embed/${ep.youtubeId}`} title={ep.title} loading="lazy" allowfullscreen></iframe>
-              : <span class="mono">Premiering soon</span>}
+              : <span class="mono">Coming soon</span>}
           </div>
           <div>
             <span class="eyebrow">Episode {String(ep.number).padStart(2, '0')} · {fmtDate(ep.date)}</span>

@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import StickerCard from '../components/StickerCard.astro';
 import HeroSticker from '../components/HeroSticker.astro';
-import { SITE } from '../config';
+import { SITE, TIPS_ON } from '../config';
 import { stats, latestSigned, episodes, featured } from '../lib/data';
 const st = stats();
 const latest = latestSigned(8);
@@ -18,7 +18,7 @@ const hero = featured();
         <p class="lead">{SITE.tagline}</p>
         <div class="hero-cta">
           <a class="btn" href="/tracker">Open the tracker</a>
-          <a class="btn ghost" href="/support">Buy a stamp ✉️</a>
+          <a class="btn ghost" href="/vote">Fan vote 🗳️</a>
         </div>
         <div class="hud mono">
           <span class="live">LIVE</span>
@@ -80,11 +80,20 @@ const hero = featured();
       <div class="glass glow cta">
         <div>
           <span class="eyebrow">Be part of it</span>
-          <h2>Buy us a stamp.</h2>
-          <p class="lead">Chip in for any player's letter — as many fans as want to. Your name goes on the card, and when it comes back signed we thank you on camera.</p>
+          {TIPS_ON ? (
+            <>
+              <h2>Buy us a stamp.</h2>
+              <p class="lead">Chip in for any player's letter — as many fans as want to. Your name goes on the card, and when it comes back signed we thank you on camera.</p>
+            </>
+          ) : (
+            <>
+              <h2>Help a letter come back signed.</h2>
+              <p class="lead">Share a player's card and tag him, vote who we mail the specials to next, or send us a signed item for the collection.</p>
+            </>
+          )}
         </div>
         <div class="cta-btns">
-          <a class="btn gold" href="/support">Buy a stamp ✉️</a>
+          {TIPS_ON ? <a class="btn gold" href="/support">Buy a stamp ✉️</a> : <a class="btn gold" href="/tracker">Find a player to share</a>}
           <a class="btn ghost" href="/donate">Donate a signed item</a>
         </div>
       </div>
@@ -100,7 +109,7 @@ const hero = featured();
           <div class="video">
             {ep.youtubeId
               ? <iframe src={`https://www.youtube-nocookie.com/embed/${ep.youtubeId}`} title={ep.title} loading="lazy" allowfullscreen></iframe>
-              : <span class="mono">Premiering soon</span>}
+              : ep.instagram ? <a class="btn" href={ep.instagram} target="_blank" rel="noopener">Watch on Instagram</a> : null}
           </div>
         </div>
       </div>

@@ -6,7 +6,7 @@ export const SITE = {
   totalStickers: 980,
   lettersSent: 250, // update as you mail more
   hosts: 'Ali & Ibrahim',
-  contactEmail: '', // e.g. hello@signedbythebest.com (leave empty to hide)
+  contactEmail: 'signedbythebest@gmail.com',
 };
 
 // Paste full profile URLs. Empty = hidden.
@@ -24,6 +24,9 @@ export const TIP = {
   zelle: '', // e.g. stamps@signedbythebest.com (use a project email, not personal)
   suggested: [3, 5, 10],
 };
+
+/** True once at least one tip handle is filled in; hides all "Buy a stamp" UI until then. */
+export const TIPS_ON = Boolean(TIP.venmo || TIP.cashapp || TIP.zelle);
 
 // Our own social handle to tag in fan shares (without @). Leave empty to skip.
 export const HANDLE = 'signedbythebest';

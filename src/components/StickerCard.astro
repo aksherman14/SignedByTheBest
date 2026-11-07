@@ -1,4 +1,5 @@
 ---
+import { TIPS_ON } from '../config';
 import { STATUS_LABEL, isWaiting, fmtDate, teamByCode, supporterLabel, slug, stickerLabel, type Sticker } from '../lib/data';
 interface Props { s: Sticker; showTeam?: boolean }
 const { s, showTeam = false } = Astro.props;
@@ -46,7 +47,7 @@ const stampData = {
       </details>
     )}
     <div class="card-actions">
-      <button type="button" class="btn sm stamp-btn" {...stampData}>✉️ Buy a stamp</button>
+      {TIPS_ON && <button type="button" class="btn sm stamp-btn" {...stampData}>✉️ Buy a stamp</button>}
       <button type="button" class="btn sm ghost share-btn" {...stampData} aria-label={`Share ${s.player}`}>Share</button>
     </div>
   </div>
