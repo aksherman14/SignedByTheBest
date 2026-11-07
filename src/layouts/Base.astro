@@ -29,7 +29,10 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#04050c" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:image" content={new URL('/brand/og.png', Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -54,7 +57,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
     <header class="nav">
       <div class="wrap">
-        <a href="/" class="logo"><span class="logo-mark">SB</span> {SITE.name}</a>
+        <a href="/" class="logo" aria-label={SITE.name}><img src="/brand/logo-header.webp" alt={SITE.name} width="690" height="315" /></a>
         <button class="nav-toggle" aria-label="Menu">Menu</button>
         <nav class="nav-links">
           {links.map(([href, label]) => (
@@ -83,7 +86,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <footer>
       <div class="wrap">
         <div>
-          <div class="logo" style="margin-bottom:10px"><span class="logo-mark">SB</span> {SITE.name}</div>
+          <img class="footer-logo" src="/brand/logo.webp" alt={SITE.name} width="1585" height="992" loading="lazy" />
           <p class="disclaimer">
             A family fan project. Not affiliated with, endorsed or sponsored by Panini, FIFA, or any club or player.
             All trademarks belong to their owners. Payments support postage and are not tax-deductible donations.
