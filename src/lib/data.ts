@@ -15,6 +15,8 @@ export interface Sticker {
   sent?: string;
   returned?: string;
   image?: string;
+  back?: string;
+  featured?: boolean;
   sponsor?: Sponsor;
 }
 export interface Team { code: string; name: string; flag: string }
@@ -67,14 +69,16 @@ export function stats() {
   const signed = stickers.filter((s) => s.status === 'signed');
   const returned = stickers.filter((s) => s.returned);
   const waiting = stickers.filter(isWaiting);
+  const lettersSent = Math.max(SITE.lettersSent, stickers.filter((s) => s.sent).length);
   const turnarounds = signed.filter((s) => s.sent && s.returned).map((s) => daysBetween(s.sent!, s.returned!));
   const avg = turnarounds.length ? Math.round(turnarounds.reduce((a, b) => a + b, 0) / turnarounds.length) : 0;
   return {
     total: SITE.totalStickers,
     signed: signed.length,
     returned: returned.length,
-    waiting: waiting.length,
-    lettersSent: Math.max(SITE.lettersSent, stickers.filter((s) => s.sent).length),
+    // Until every letter is in the data, assume anything not back yet is still in flight.
+    waiting: Math.max(waiting.length, lettersSent - returned.length - signed.filter((s) => !s.returned).length),
+    lettersSent,
     sponsors: stickers.filter((s) => s.sponsor).length,
     avgDays: avg,
     pct: Math.round((signed.length / SITE.totalStickers) * 1000) / 10,
@@ -84,8 +88,10 @@ export function stats() {
 export const latestSigned = (n = 8) =>
   stickers
     .filter((s) => s.status === 'signed')
-    .sort((a, b) => (b.returned ?? '').localeCompare(a.returned ?? ''))
+    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || (b.returned ?? '').localeCompare(a.returned ?? ''))
     .slice(0, n);
+
+export const featured = () => stickers.find((s) => s.featured && s.image) ?? stickers.find((s) => s.status === 'signed' && s.image);
 
 export const fmtDate = (d?: string) =>
   d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';

@@ -331,3 +331,50 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space
     rgba(4,5,12,.6);
 }
 .minute { font: 700 .95rem var(--mono); color: var(--green); }
+
+/* ───────── v2: display type, real stickers, lightbox ───────── */
+h1, h2 {
+  font-family: 'Anton', var(--sans); font-weight: 400; text-transform: uppercase;
+  letter-spacing: .005em; line-height: 1;
+}
+h1 { font-size: clamp(3rem, 8vw, 6.4rem); }
+h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
+
+.portrait.zoom {
+  all: unset; box-sizing: border-box; cursor: zoom-in; position: relative; display: block;
+  aspect-ratio: 3 / 4; border-radius: 10px; margin-bottom: 12px; overflow: hidden;
+  background: #fff; transform: translateZ(30px);
+  box-shadow: 0 12px 30px -12px rgba(0,0,0,.8);
+}
+.portrait.zoom img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.card:hover .portrait.zoom img { transform: scale(1.04); }
+.portrait.zoom:focus-visible { outline: 2px solid var(--cyan); }
+.flip-hint {
+  position: absolute; left: 8px; bottom: 8px; font-size: .68rem; padding: 3px 8px; border-radius: 99px;
+  background: rgba(4,5,12,.8); color: var(--gold); border: 1px solid rgba(255,207,74,.5);
+}
+
+.lightbox {
+  border: 0; padding: 0; background: transparent; color: var(--text);
+  width: min(560px, 92vw); max-height: 94vh; overflow: visible;
+}
+.lightbox::backdrop { background: rgba(4,5,12,.86); backdrop-filter: blur(10px); }
+.lb-stage { perspective: 1400px; }
+.lb-flip {
+  position: relative; display: grid; transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(.7,-.2,.3,1.2);
+}
+.lb-flip img {
+  grid-area: 1 / 1; width: 100%; max-height: 80vh; object-fit: contain; border-radius: 12px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 40px 100px -20px rgba(0,0,0,.9), 0 0 80px -20px rgba(61,245,255,.6);
+}
+.lb-back { transform: rotateY(180deg); }
+.lightbox.flipped .lb-flip { transform: rotateY(180deg); }
+.lightbox[open] .lb-flip { animation: lbIn .6s cubic-bezier(.2,.8,.2,1); }
+@keyframes lbIn { from { opacity: 0; transform: translateY(40px) rotateX(20deg) scale(.9); } }
+.lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; font-size: .85rem; }
+.lb-close {
+  position: absolute; top: -14px; right: -14px; z-index: 2; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--bg-2); color: var(--text); border: 1px solid var(--line); cursor: pointer; font-size: 1rem;
+}

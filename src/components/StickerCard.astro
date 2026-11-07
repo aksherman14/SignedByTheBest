@@ -7,9 +7,14 @@ const action = supportAction(s);
 const initials = s.player.split(' ').map((w) => w[0]).join('').slice(0, 3);
 ---
 <article class={`card ${s.status}`} data-status={s.status} data-search={`${s.player} ${s.club ?? ''} ${team?.name ?? ''}`.toLowerCase()}>
-  <div class="portrait">
-    {s.image ? <img src={s.image} alt={`Signed sticker of ${s.player}`} loading="lazy" /> : <span>{initials}</span>}
-  </div>
+  {s.image ? (
+    <button class="portrait zoom" type="button" data-front={s.image} data-back={s.back} data-title={`${s.player} · ${s.id}`} aria-label={`View ${s.player}'s signed sticker`}>
+      <img src={s.image} alt={`Signed sticker of ${s.player}`} loading="lazy" />
+      {s.back && <span class="flip-hint mono">⟲ Back signed too</span>}
+    </button>
+  ) : (
+    <div class="portrait"><span>{initials}</span></div>
+  )}
   <h3>{s.player}</h3>
   <div class="meta mono">
     {s.id}{s.club && ` · ${s.club}`}{showTeam && team && ` · ${team.flag} ${team.name}`}

@@ -1,5 +1,5 @@
 [
-  { "code": "AAA", "name": "Sample Team A", "flag": "🏳️" },
-  { "code": "BBB", "name": "Sample Team B", "flag": "🏳️" },
-  { "code": "CCC", "name": "Sample Team C", "flag": "🏳️" }
+  { "code": "ARG", "name": "Argentina", "flag": "🇦🇷" },
+  { "code": "USA", "name": "United States", "flag": "🇺🇸" },
+  { "code": "AUS", "name": "Australia", "flag": "🇦🇺" }
 ]

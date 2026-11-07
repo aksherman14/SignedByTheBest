@@ -104,4 +104,24 @@ function nav() {
   t?.addEventListener('click', () => l?.classList.toggle('open'));
 }
 
-particles(); tilt(); observe(); liveDays(); nav();
+function lightbox() {
+  const dlg = document.getElementById('lightbox') as HTMLDialogElement | null;
+  if (!dlg) return;
+  const front = dlg.querySelector<HTMLImageElement>('.lb-front')!;
+  const back = dlg.querySelector<HTMLImageElement>('.lb-back')!;
+  const turn = dlg.querySelector<HTMLButtonElement>('.lb-turn')!;
+  const title = dlg.querySelector('.lb-title')!;
+  document.querySelectorAll<HTMLElement>('.zoom').forEach((b) => b.addEventListener('click', () => {
+    front.src = b.dataset.front!; front.alt = b.dataset.title || '';
+    const hasBack = Boolean(b.dataset.back);
+    back.src = hasBack ? b.dataset.back! : ''; back.hidden = !hasBack; turn.hidden = !hasBack;
+    title.textContent = b.dataset.title || '';
+    dlg.classList.remove('flipped');
+    dlg.showModal();
+  }));
+  turn.addEventListener('click', () => dlg.classList.toggle('flipped'));
+  dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+}
+
+particles(); tilt(); observe(); liveDays(); nav(); lightbox();
