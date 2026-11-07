@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import StickerCard from '../../components/StickerCard.astro';
+import { teams, stickers, stickersFor, stats } from '../../lib/data';
+const st = stats();
+const teamRows = teams.map((t) => {
+  const list = stickersFor(t.code);
+  const signed = list.filter((s) => s.status === 'signed').length;
+  return { ...t, total: list.length, signed, pct: list.length ? Math.round((signed / list.length) * 100) : 0 };
+});
+---
+<Base title="Tracker" description="Live status of every World Cup 2026 sticker we've mailed for an autograph.">
+  <section class="page-head">
+    <div class="wrap reveal">
+      <span class="eyebrow">Live tracker</span>
+      <h1>Every letter, <span class="grad">tracked.</span></h1>
+      <p class="lead"><span data-count={st.signed}>0</span> signed · <span data-count={st.waiting}>0</span> in the mail · {st.total} to go for the full album.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap reveal">
+      <h2>National teams</h2>
+      <div class="teams" style="margin-top:20px">
+        {teamRows.map((t) => (
+          <a class="glass team" href={`/tracker/${t.code.toLowerCase()}`}>
+            <div class="flag">{t.flag}</div>
+            <strong>{t.name}</strong>
+            <div class="meta mono" style="color:var(--muted); font-size:.82rem">{t.signed}/{t.total} signed</div>
+            <div class="progress bar"><span data-width={`${t.pct}%`}></span></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap reveal">
+      <h2>All stickers</h2>
+      <input class="search" id="q" type="search" placeholder="Search player, club or team…" />
+      <div class="filters" id="filters">
+        <button class="on" data-f="all">All</button>
+        <button data-f="signed">Signed</button>
+        <button data-f="mailed">In the mail</button>
+        <button data-f="resent">Resent</button>
+        <button data-f="unsigned">Back unsigned</button>
+        <button data-f="lost">Lost</button>
+        <button data-f="not_sent">Not sent</button>
+      </div>
+      <div class="cards" id="grid">
+        {stickers.map((s) => <StickerCard s={s} showTeam />)}
+      </div>
+      <p id="empty" class="lead" hidden>No stickers match.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const btns = document.querySelectorAll<HTMLButtonElement>('#filters button');
+  const cards = document.querySelectorAll<HTMLElement>('#grid .card');
+  const empty = document.getElementById('empty')!;
+  let f = 'all';
+  const apply = () => {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((c) => {
+      const ok = (f === 'all' || c.dataset.status === f) && (!term || c.dataset.search!.includes(term));
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    empty.hidden = shown > 0;
+  };
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.classList.remove('on'));
+    b.classList.add('on'); f = b.dataset.f!; apply();
+  }));
+  q.addEventListener('input', apply);
+</script>

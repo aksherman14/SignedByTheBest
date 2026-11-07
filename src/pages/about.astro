@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+---
+<Base title="About" description="Who we are and why we're mailing 980 stickers around the world.">
+  <section class="page-head">
+    <div class="wrap reveal">
+      <span class="eyebrow">About</span>
+      <h1>A dad, a son, and <span class="grad">980 stickers.</span></h1>
+      <p class="lead">
+        We're {SITE.hosts}. We love football, we love the World Cup sticker album, and we wanted to do something
+        no one else has: get every single sticker in it signed by the player on it.
+      </p>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="wrap reveal" style="display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+      <div class="glass glow" style="padding:28px">
+        <h3>The mission</h3>
+        <p style="color:var(--muted)">Mail each sticker to the player's club with a handwritten letter and a return envelope. Track every one. Film every reply.</p>
+      </div>
+      <div class="glass glow" style="padding:28px">
+        <h3>So far</h3>
+        <p style="color:var(--muted)">{SITE.lettersSent}+ letters have gone out to clubs around the world, and signed stickers have started coming back.</p>
+      </div>
+      <div class="glass glow" style="padding:28px">
+        <h3>Why share it</h3>
+        <p style="color:var(--muted)">Because the waiting is half the fun. Follow along on the tracker, sponsor a letter, or send us a signed item for the collection.</p>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,77 @@
+---
+import '../styles/global.css';
+import { SITE, SOCIAL } from '../config';
+
+interface Props { title?: string; description?: string }
+const { title, description = SITE.tagline } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const links = [
+  ['/', 'Home'],
+  ['/tracker', 'Tracker'],
+  ['/gallery', 'Signed'],
+  ['/episodes', 'Episodes'],
+  ['/support', 'Sponsor'],
+  ['/donate', 'Donate an item'],
+  ['/about', 'About'],
+];
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#04050c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="bg-aurora"></div>
+    <div class="bg-grid"></div>
+    <canvas id="particles" aria-hidden="true"></canvas>
+
+    <header class="nav">
+      <div class="wrap">
+        <a href="/" class="logo"><span class="logo-mark">SB</span> {SITE.name}</a>
+        <button class="nav-toggle" aria-label="Menu">Menu</button>
+        <nav class="nav-links">
+          {links.map(([href, label]) => (
+            <a href={href} aria-current={isActive(href) ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <main><slot /></main>
+
+    <footer>
+      <div class="wrap">
+        <div>
+          <div class="logo" style="margin-bottom:10px"><span class="logo-mark">SB</span> {SITE.name}</div>
+          <p class="disclaimer">
+            A family fan project. Not affiliated with, endorsed or sponsored by Panini, FIFA, or any club or player.
+            All trademarks belong to their owners. Payments support postage and are not tax-deductible donations.
+          </p>
+        </div>
+        <div style="display:flex; gap:16px; align-items:flex-start">
+          {SOCIAL.youtube && <a href={SOCIAL.youtube} target="_blank" rel="noopener">YouTube</a>}
+          {SOCIAL.instagram && <a href={SOCIAL.instagram} target="_blank" rel="noopener">Instagram</a>}
+          {SITE.contactEmail && <a href={`mailto:${SITE.contactEmail}`}>Contact</a>}
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import '../lib/fx.ts';
+    </script>
+  </body>
+</html>

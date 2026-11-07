@@ -1,0 +1,11 @@
+[
+  { "id": "AAA-1", "team": "AAA", "player": "Sample Player 1", "club": "Sample FC", "status": "signed", "sent": "2026-08-10", "returned": "2026-10-02", "image": "", "sponsor": { "name": "Omar", "country": "US" } },
+  { "id": "AAA-2", "team": "AAA", "player": "Sample Player 2", "club": "Sample United", "status": "mailed", "sent": "2026-08-10" },
+  { "id": "AAA-3", "team": "AAA", "player": "Sample Player 3", "club": "Sample City", "status": "unsigned", "sent": "2026-08-10", "returned": "2026-09-21" },
+  { "id": "AAA-4", "team": "AAA", "player": "Sample Player 4", "club": "Sample Rovers", "status": "not_sent" },
+  { "id": "BBB-1", "team": "BBB", "player": "Sample Player 5", "club": "Sample Athletic", "status": "signed", "sent": "2026-08-15", "returned": "2026-09-30", "image": "" },
+  { "id": "BBB-2", "team": "BBB", "player": "Sample Player 6", "club": "Sample Sporting", "status": "resent", "sent": "2026-10-20" },
+  { "id": "BBB-3", "team": "BBB", "player": "Sample Player 7", "club": "Sample FC", "status": "mailed", "sent": "2026-03-01", "sponsor": { "name": "Anonymous", "country": "" } },
+  { "id": "CCC-1", "team": "CCC", "player": "Sample Player 8", "club": "Sample Real", "status": "mailed", "sent": "2026-09-01" },
+  { "id": "CCC-2", "team": "CCC", "player": "Sample Player 9", "club": "Sample Inter", "status": "not_sent" }
+]

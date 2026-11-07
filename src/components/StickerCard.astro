@@ -1,0 +1,28 @@
+---
+import { STATUS_LABEL, supportAction, isWaiting, fmtDate, teamByCode, type Sticker } from '../lib/data';
+interface Props { s: Sticker; showTeam?: boolean }
+const { s, showTeam = false } = Astro.props;
+const team = teamByCode(s.team);
+const action = supportAction(s);
+const initials = s.player.split(' ').map((w) => w[0]).join('').slice(0, 3);
+---
+<article class={`card ${s.status}`} data-status={s.status} data-search={`${s.player} ${s.club ?? ''} ${team?.name ?? ''}`.toLowerCase()}>
+  <div class="portrait">
+    {s.image ? <img src={s.image} alt={`Signed sticker of ${s.player}`} loading="lazy" /> : <span>{initials}</span>}
+  </div>
+  <h3>{s.player}</h3>
+  <div class="meta mono">
+    {s.id}{s.club && ` · ${s.club}`}{showTeam && team && ` · ${team.flag} ${team.name}`}
+  </div>
+  <div class="foot">
+    <span class={`chip ${s.status}`}>{STATUS_LABEL[s.status]}</span>
+    {isWaiting(s) && s.sent && <span class="meta mono" data-sent={s.sent}></span>}
+    {s.status === 'signed' && s.returned && <span class="meta mono">Returned {fmtDate(s.returned)}</span>}
+    {s.sponsor && (
+      <span class="sponsor">
+        {s.status === 'signed' ? 'Sponsored by' : 'Waiting with'} {s.sponsor.name}{s.sponsor.country ? ` · ${s.sponsor.country}` : ''}
+      </span>
+    )}
+    {action && <a class="btn sm ghost" href={action.href}>{action.label}</a>}
+  </div>
+</article>

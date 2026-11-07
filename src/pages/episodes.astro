@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { episodes, fmtDate } from '../lib/data';
+import { SOCIAL } from '../config';
+---
+<Base title="Episodes" description="Watch every episode of Signed by the Best.">
+  <section class="page-head">
+    <div class="wrap reveal">
+      <span class="eyebrow">Watch</span>
+      <h1>The <span class="grad">episodes.</span></h1>
+      <p class="lead">Every mail day, opened on camera.</p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px">
+        {SOCIAL.youtube && <a class="btn" href={SOCIAL.youtube} target="_blank" rel="noopener">Subscribe on YouTube</a>}
+        {SOCIAL.instagram && <a class="btn ghost" href={SOCIAL.instagram} target="_blank" rel="noopener">Follow on Instagram</a>}
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="wrap episodes">
+      {episodes.map((ep) => (
+        <article class="glass glow episode reveal">
+          <div class="video">
+            {ep.youtubeId
+              ? <iframe src={`https://www.youtube-nocookie.com/embed/${ep.youtubeId}`} title={ep.title} loading="lazy" allowfullscreen></iframe>
+              : <span class="mono">Premiering soon</span>}
+          </div>
+          <div>
+            <span class="eyebrow">Episode {String(ep.number).padStart(2, '0')} · {fmtDate(ep.date)}</span>
+            <h2 style="font-size:1.6rem; margin-top:10px">{ep.title}</h2>
+            {ep.summary && <p style="color:var(--muted)">{ep.summary}</p>}
+            {ep.instagram && <a href={ep.instagram} target="_blank" rel="noopener">Watch the reel →</a>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Donate a signed item" description="Have a signed sticker, card or shirt? Add it to the Signed by the Best collection.">
+  <section class="page-head">
+    <div class="wrap reveal">
+      <span class="eyebrow">Donate to the collection</span>
+      <h1>Got a signature? <span class="grad">Join the album.</span></h1>
+      <p class="lead">
+        Send us a signed World Cup 2026 sticker, card, photo or shirt. Tell us about it below. If it fits the
+        collection, we'll email you privately with where to send it. Your name goes on the Donor Wall.
+      </p>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="wrap reveal" style="max-width:760px">
+      <form class="glass glow form" name="donate" method="POST" action="/donate/thanks"
+            data-netlify="true" netlify-honeypot="company" enctype="multipart/form-data">
+        <input type="hidden" name="form-name" value="donate" />
+        <p hidden><label>Leave empty <input name="company" /></label></p>
+        <div class="row2">
+          <label>Your name <input name="name" required autocomplete="name" /></label>
+          <label>Email <input name="email" type="email" required autocomplete="email" /></label>
+        </div>
+        <div class="row2">
+          <label>Player <input name="player" required placeholder="Who signed it?" /></label>
+          <label>Item type
+            <select name="item" required>
+              <option>Panini WC26 sticker</option>
+              <option>Trading card</option>
+              <option>Photo</option>
+              <option>Shirt / jersey</option>
+              <option>Other</option>
+            </select>
+          </label>
+        </div>
+        <div class="row2">
+          <label>How was it signed?
+            <select name="how">
+              <option>By mail</option>
+              <option>In person</option>
+              <option>At an event</option>
+              <option>Not sure</option>
+            </select>
+          </label>
+          <label>Credit me as
+            <select name="credit">
+              <option>First name + country</option>
+              <option>Anonymous</option>
+            </select>
+          </label>
+        </div>
+        <label>Photo of the item <input name="photo" type="file" accept="image/*" /></label>
+        <label>The story (optional) <textarea name="story" rows="4" placeholder="Where and how you got it"></textarea></label>
+        <label>Country <input name="country" autocomplete="country-name" /></label>
+        <label style="display:flex; gap:10px; align-items:flex-start; color:var(--text)">
+          <input type="checkbox" name="consent" required style="margin-top:5px" />
+          I own this item and I'm happy to donate it. I understand it becomes part of the collection.
+        </label>
+        <button class="btn" type="submit">Send donation offer</button>
+        <p class="mono" style="color:var(--muted); font-size:.8rem; margin:0">Don't mail anything yet. We'll reply with shipping details.</p>
+      </form>
+    </div>
+  </section>
+</Base>

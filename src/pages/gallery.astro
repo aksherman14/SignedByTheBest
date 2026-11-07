@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import StickerCard from '../components/StickerCard.astro';
+import { latestSigned } from '../lib/data';
+const all = latestSigned(10_000);
+---
+<Base title="Signed gallery" description="Every signed World Cup 2026 sticker that came back in the mail.">
+  <section class="page-head">
+    <div class="wrap reveal">
+      <span class="eyebrow">The collection</span>
+      <h1>Signed by <span class="grad">the best.</span></h1>
+      <p class="lead"><span data-count={all.length}>0</span> autographs and counting. Hover a card to see the holo.</p>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="wrap reveal">
+      {all.length
+        ? <div class="cards">{all.map((s) => <StickerCard s={s} showTeam />)}</div>
+        : <p class="lead">The first signatures are on their way.</p>}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import { PAY } from '../config';
+import { stickers, isWaiting, stats } from '../lib/data';
+const st = stats();
+const waitingOpen = stickers.filter((s) => isWaiting(s) && !s.sponsor).length;
+const live = Boolean(PAY.sponsorLetter || PAY.adoptSticker || PAY.adoptTeam);
+---
+<Base title="Sponsor a letter" description="Back a letter that's already in the mail, or adopt a sticker we haven't sent yet.">
+  <section class="page-head">
+    <div class="wrap reveal">
+      <span class="eyebrow">Sponsor · Adopt</span>
+      <h1>Put your name on <span class="grad">a signature.</span></h1>
+      <p class="lead">
+        Letters cost us postage, return envelopes and reply coupons. Back one, and when it comes back signed,
+        your name goes on the card forever and we read it out on camera.
+      </p>
+      {!live && <p id="coming-soon" class="chip mailed" style="margin-top:12px">Payments open soon</p>}
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap tiers reveal">
+      <div class="glass glow tier">
+        <span class="eyebrow">Already in the mail</span>
+        <h3>Sponsor a letter</h3>
+        <div class="price">${PAY.pricePerLetter}</div>
+        <ul>
+          <li>Pick any letter still waiting ({waitingOpen} open right now)</li>
+          <li>"Waiting with [you]" shows on its card</li>
+          <li>Email the day it comes back, with the scan</li>
+          <li>Shout-out when we open it on camera</li>
+        </ul>
+        <a class="btn" href="/tracker">Choose a letter</a>
+      </div>
+      <div class="glass glow tier">
+        <span class="eyebrow">Not sent yet / resend</span>
+        <h3>Adopt & send</h3>
+        <div class="price">${PAY.pricePerLetter}</div>
+        <ul>
+          <li>Funds a brand-new letter or a second try</li>
+          <li>Your name goes on it from day one</li>
+          <li>Same email updates and shout-out</li>
+        </ul>
+        <a class="btn" href="/tracker">Choose a sticker</a>
+      </div>
+      <div class="glass glow tier">
+        <span class="eyebrow">Go big</span>
+        <h3>Adopt a team</h3>
+        <div class="price">${PAY.pricePerTeam}</div>
+        <ul>
+          <li>Every letter for one national team</li>
+          <li>Your name on the team page</li>
+          <li>Named in an episode</li>
+        </ul>
+        <a class="btn gold" href="/tracker">Choose a team</a>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap reveal glass" style="padding:28px">
+      <h3>The fine print</h3>
+      <ul style="color:var(--muted); margin:0; padding-left:1.1em">
+        <li>You're funding the attempt, not buying the autograph. Some players never reply.</li>
+        <li>If a sponsored letter comes back unsigned or is lost after 180 days, we resend it once and keep your name on it.</li>
+        <li>Signed items stay in the collection. You get the credit and the story.</li>
+        <li>Names show as first name + country. Ask to be listed as Anonymous anytime.</li>
+        <li>This is a family project, not a charity. Payments aren't tax-deductible.</li>
+      </ul>
+      <p class="mono" style="color:var(--muted); font-size:.85rem; margin-top:16px">{st.sponsors} fans have sponsored so far.</p>
+    </div>
+  </section>
+</Base>
