@@ -1,5 +1,5 @@
 [
   { "id": "ARG-19", "team": "ARG", "player": "Julián Álvarez", "club": "Atlético de Madrid", "status": "signed", "image": "/signed/arg-19.webp", "back": "/signed/arg-19-back.webp", "featured": true },
-  { "id": "USA-FREESE", "team": "USA", "player": "Matt Freese", "club": "New York City FC", "status": "signed", "image": "/signed/usa-freese.webp" },
-  { "id": "AUS-ONEILL", "team": "AUS", "player": "Aiden O'Neill", "club": "New York City FC", "status": "signed", "image": "/signed/aus-oneill.webp" }
+  { "id": "USA-2", "team": "USA", "player": "Matt Freese", "club": "New York City FC", "status": "signed", "image": "/signed/usa-freese.webp" },
+  { "id": "AUS-14", "team": "AUS", "player": "Aiden O'Neill", "club": "New York City FC", "status": "signed", "image": "/signed/aus-oneill.webp" }
 ]
