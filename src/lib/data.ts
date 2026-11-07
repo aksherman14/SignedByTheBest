@@ -13,6 +13,10 @@ export interface Sticker {
   num?: number;
   /** 'base' album or 'update' set */
   set?: 'base' | 'update';
+  /** 'team' = team photo (#13), mailed to the head coach */
+  kind?: 'player' | 'team';
+  /** For team photos: who it was mailed to */
+  coach?: string;
   player: string;
   club?: string;
   status: Status;

@@ -1,8 +1,9 @@
 """Builds src/data/teams.json and src/data/stickers.json from the Panini
 FIFA World Cup 2026 checklist in scripts/checklist/.
 
-- Base set: 48 teams x 20 (logo = #1 and team photo = #13 are skipped, since
-  they can't be mailed to a player) -> 864 player stickers.
+- Base set: 48 teams x 20. Team logo (#1) is skipped (never mailed).
+  Team photo (#13) is included as kind 'team' (mailed to the head coach)
+  -> 864 player stickers + 48 team photos.
 - Update set: 118 extra player stickers, ids UPD-<TEAM>-<n>.
 - Anything already in stickers.json (status, dates, scans, supporters, handles)
   is kept and merged by id, so you can re-run this safely.
@@ -77,9 +78,13 @@ for line in (CL / 'base.txt').read_text(encoding='utf-8').splitlines():
     names = names.split(';')
     assert len(names) == 20, (code, len(names))
     for i, player in enumerate(names, start=1):
-        if i in (1, 13):  # team logo, team photo
+        if i == 1:  # team logo: never mailed
             continue
         sid = f'{code}-{i}'
+        if i == 13:  # team photo: mailed to the head coach
+            add({'id': sid, 'team': code, 'num': i, 'set': 'base', 'kind': 'team',
+                 'player': f'{TEAMS[code][0]} team photo'})
+            continue
         add({'id': sid, 'team': code, 'num': i, 'set': 'base', 'player': FIX.get(sid, player)})
 
 counter = {}
@@ -102,6 +107,7 @@ teams = [{'code': c, 'name': n, 'flag': f} for c, (n, f, _) in sorted(TEAMS.item
 (DATA / 'stickers.json').write_text(
     '[\n' + ',\n'.join('  ' + json.dumps(s, ensure_ascii=False) for s in out) + '\n]\n', encoding='utf-8')
 
-base = sum(1 for s in out if s.get('set') == 'base')
+base = sum(1 for s in out if s.get('set') == 'base' and s.get('kind') != 'team')
+photos = sum(1 for s in out if s.get('kind') == 'team')
 upd = sum(1 for s in out if s.get('set') == 'update')
-print(f'teams={len(teams)} base_players={base} update_players={upd} total={len(out)} kept_from_existing={len(existing)}')
+print(f'teams={len(teams)} base_players={base} team_photos={photos} update_players={upd} total={len(out)} kept_from_existing={len(existing)}')
