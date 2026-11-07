@@ -1,9 +1,8 @@
 ---
-import { STATUS_LABEL, isWaiting, fmtDate, teamByCode, supporterLabel, slug, type Sticker } from '../lib/data';
+import { STATUS_LABEL, isWaiting, fmtDate, teamByCode, supporterLabel, slug, stickerLabel, type Sticker } from '../lib/data';
 interface Props { s: Sticker; showTeam?: boolean }
 const { s, showTeam = false } = Astro.props;
 const team = teamByCode(s.team);
-const initials = s.player.split(' ').map((w) => w[0]).join('').slice(0, 3);
 const sup = s.supporters ?? [];
 const shown = sup.slice(0, 3);
 // Data the stamp/share popup needs
@@ -25,11 +24,15 @@ const stampData = {
       {s.back && <span class="flip-hint mono">⟲ Back signed too</span>}
     </button>
   ) : (
-    <div class="portrait"><span>{initials}</span></div>
+    <div class="portrait ph">
+      <span class="ph-flag">{team?.flag}</span>
+      <span class="ph-num">{stickerLabel(s)}</span>
+      {s.set === 'update' && <span class="ph-tag mono">Update set</span>}
+    </div>
   )}
   <h3><a href={`/s/${slug(s)}`} class="card-link">{s.player}</a></h3>
   <div class="meta mono">
-    {s.id}{s.club && ` · ${s.club}`}{showTeam && team && ` · ${team.flag} ${team.name}`}
+    {stickerLabel(s)}{s.club && ` · ${s.club}`}{showTeam && team && ` · ${team.flag} ${team.name}`}
   </div>
   <div class="foot">
     <span class={`chip ${s.status}`}>{STATUS_LABEL[s.status]}</span>

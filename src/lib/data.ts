@@ -3,12 +3,16 @@ import stickersRaw from '../data/stickers.json';
 import episodesRaw from '../data/episodes.json';
 import { SITE, LOST_AFTER_DAYS } from '../config';
 
-export type Status = 'not_sent' | 'mailed' | 'resent' | 'signed' | 'unsigned' | 'lost';
+export type Status = 'unknown' | 'not_sent' | 'mailed' | 'resent' | 'signed' | 'unsigned' | 'lost';
 
 export interface Sponsor { name: string; country?: string }
 export interface Sticker {
   id: string;
   team: string;
+  /** Number on the sticker (ARG 19 → 19) */
+  num?: number;
+  /** 'base' album or 'update' set */
+  set?: 'base' | 'update';
   player: string;
   club?: string;
   status: Status;
@@ -49,6 +53,7 @@ export const stickers: Sticker[] = (stickersRaw as Sticker[]).map((s) => ({
   status: effectiveStatus(s),
   supporters: [...(s.supporters ?? []), ...(s.sponsor ? [s.sponsor] : [])],
 }));
+export const stickerLabel = (s: Sticker) => (s.set === 'update' ? `${s.team} U${s.num}` : `${s.team} ${s.num ?? ''}`).trim();
 export const stickerById = (id: string) => stickers.find((s) => s.id.toLowerCase() === id.toLowerCase());
 export const slug = (s: Sticker) => s.id.toLowerCase();
 export const episodes: Episode[] = (episodesRaw as Episode[]).sort((a, b) => b.number - a.number);
@@ -57,6 +62,7 @@ export const teamByCode = (code: string) => teams.find((t) => t.code === code);
 export const stickersFor = (code: string) => stickers.filter((s) => s.team === code);
 
 export const STATUS_LABEL: Record<Status, string> = {
+  unknown: 'Not logged yet',
   not_sent: 'Not sent yet',
   mailed: 'In the mail',
   resent: 'Resent',

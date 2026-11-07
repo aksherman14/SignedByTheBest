@@ -27,12 +27,23 @@ All content lives in `src/data/` and `src/config.ts`. Edit, commit, push. Netlif
 **Sticker statuses:** `not_sent`, `mailed`, `resent`, `signed`, `unsigned`.
 Letters still `mailed`/`resent` after 180 days show as **Lost in the mail** automatically.
 
+### The checklist
+
+All 48 teams (864 base player stickers + 118 Update-set stickers) come from
+`scripts/checklist/`. To rebuild after editing those files (keeps your statuses, scans and supporters):
+
+```bash
+python3 scripts/build-checklist.py
+```
+
+Team logos (#1) and team photos (#13) are left out since they can't be mailed to a player.
+
 ### Import from a spreadsheet
 
 Export your tracking sheet as CSV with these headers:
 
 ```
-id,team,team_name,flag,player,club,status,sent,returned,image,sponsor_name,sponsor_country
+id,status,sent,returned,club,image
 ```
 
 Then run:

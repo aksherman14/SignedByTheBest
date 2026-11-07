@@ -1,8 +1,10 @@
-// Convert a tracking spreadsheet (exported as CSV) into the site's data files.
+// Update sticker statuses from a tracking spreadsheet exported as CSV.
 // Usage: npm run import:csv -- path/to/tracker.csv
 //
-// Columns (header row, any order):
-//   id, team, team_name, flag, player, club, status, sent, returned, image, sponsor_name, sponsor_country
+// Only rows that match an existing sticker id are updated; the checklist itself
+// is never replaced. Header row (any order, only `id` is required):
+//   id, status, sent, returned, club, image
+// id:     sticker number, e.g. ARG-19, USA-2 (also accepts "ARG 19" or "ARG19")
 // status: not_sent | mailed | resent | signed | unsigned
 // dates:  YYYY-MM-DD
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -29,23 +31,31 @@ function parse(text) {
   return rows.filter((r) => r.some((x) => x.trim()));
 }
 
+const PATH = 'src/data/stickers.json';
+const stickers = JSON.parse(readFileSync(PATH, 'utf8'));
+const byId = new Map(stickers.map((s) => [s.id, s]));
+const normId = (v) => v.trim().toUpperCase().replace(/^([A-Z]{3})[\s-]?(\d+)$/, '$1-$2');
+
 const [head, ...rows] = parse(readFileSync(file, 'utf8'));
 const h = head.map((x) => x.trim().toLowerCase());
 const get = (r, k) => (r[h.indexOf(k)] ?? '').trim();
 const STATUSES = new Set(['not_sent', 'mailed', 'resent', 'signed', 'unsigned']);
 
-const teams = new Map();
-const stickers = rows.map((r, i) => {
-  const team = get(r, 'team').toUpperCase();
-  if (!teams.has(team)) teams.set(team, { code: team, name: get(r, 'team_name') || team, flag: get(r, 'flag') || '🏳️' });
-  const status = get(r, 'status').toLowerCase() || 'not_sent';
-  if (!STATUSES.has(status)) console.warn(`Row ${i + 2}: unknown status "${status}"`);
-  const s = { id: get(r, 'id') || `${team}-${i + 1}`, team, player: get(r, 'player'), club: get(r, 'club'), status };
-  for (const k of ['sent', 'returned', 'image']) if (get(r, k)) s[k] = get(r, k);
-  if (get(r, 'sponsor_name')) s.sponsor = { name: get(r, 'sponsor_name'), country: get(r, 'sponsor_country') };
-  return s;
+let updated = 0;
+const missing = [];
+rows.forEach((r, i) => {
+  const id = normId(get(r, 'id'));
+  const s = byId.get(id);
+  if (!s) { missing.push(`row ${i + 2}: ${id}`); return; }
+  const status = get(r, 'status').toLowerCase();
+  if (status) {
+    if (!STATUSES.has(status)) console.warn(`Row ${i + 2}: unknown status "${status}"`);
+    else s.status = status;
+  }
+  for (const k of ['sent', 'returned', 'club', 'image']) if (get(r, k)) s[k] = get(r, k);
+  updated++;
 });
 
-writeFileSync('src/data/stickers.json', JSON.stringify(stickers, null, 2) + '\n');
-writeFileSync('src/data/teams.json', JSON.stringify([...teams.values()], null, 2) + '\n');
-console.log(`Imported ${stickers.length} stickers across ${teams.size} teams.`);
+writeFileSync(PATH, '[\n' + stickers.map((s) => '  ' + JSON.stringify(s)).join(',\n') + '\n]\n');
+console.log(`Updated ${updated} stickers.`);
+if (missing.length) console.warn(`No match for ${missing.length} rows:\n  ` + missing.join('\n  '));

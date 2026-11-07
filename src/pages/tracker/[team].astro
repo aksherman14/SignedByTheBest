@@ -8,10 +8,12 @@ export function getStaticPaths() {
 }
 const { team } = Astro.props;
 const list = stickersFor(team.code);
+const base = list.filter((s) => s.set !== 'update').sort((a, b) => (a.num ?? 0) - (b.num ?? 0));
+const upd = list.filter((s) => s.set === 'update');
 const signed = list.filter((s) => s.status === 'signed').length;
 const pct = list.length ? Math.round((signed / list.length) * 100) : 0;
 ---
-<Base title={team.name} description={`Autograph progress for ${team.name} stickers.`}>
+<Base title={team.name} description={`Autograph progress for ${team.name}'s World Cup 2026 stickers.`}>
   <section class="page-head">
     <div class="wrap reveal">
       <a href="/tracker" class="mono" style="font-size:.85rem">← All teams</a>
@@ -22,7 +24,16 @@ const pct = list.length ? Math.round((signed / list.length) * 100) : 0;
   </section>
   <section style="padding-top:0">
     <div class="wrap reveal">
-      <div class="cards">{list.map((s) => <StickerCard s={s} />)}</div>
+      <div class="cards">{base.map((s) => <StickerCard s={s} />)}</div>
     </div>
   </section>
+  {upd.length > 0 && (
+    <section style="padding-top:0">
+      <div class="wrap reveal">
+        <span class="eyebrow">Update set</span>
+        <h2 style="margin-top:8px">Late call-ups</h2>
+        <div class="cards" style="margin-top:20px">{upd.map((s) => <StickerCard s={s} />)}</div>
+      </div>
+    </section>
+  )}
 </Base>
