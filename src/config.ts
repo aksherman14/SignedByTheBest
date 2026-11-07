@@ -14,16 +14,18 @@ export const SOCIAL = {
   instagram: '', // e.g. https://instagram.com/signedbythebest
 };
 
-// Stripe Payment Links (create in Stripe Dashboard → Payment Links).
-// Leave empty to show "coming soon". The sticker ID is passed as
-// client_reference_id so you can see which letter each payment is for.
-export const PAY = {
-  sponsorLetter: '', // $4 — letter already in the mail
-  adoptSticker: '', // $4 — not sent yet / needs a resend
-  adoptTeam: '', // $60 — a whole national team
-  pricePerLetter: 4,
-  pricePerTeam: 60,
+// "Buy us a stamp" tip jar. Fans tip from their own Venmo / Cash App / bank.
+// Fill in the project's handles (without @ or $). Empty = that option is hidden.
+export const TIP = {
+  venmo: '', // e.g. SignedByTheBest  → venmo.com/u/SignedByTheBest
+  cashapp: '', // e.g. SignedByTheBest → cash.app/$SignedByTheBest
+  zelle: '', // e.g. stamps@signedbythebest.com (use a project email, not personal)
+  suggested: [3, 5, 10],
 };
+
+// Our own social handle to tag in fan shares (without @). Leave empty to skip.
+export const HANDLE = '';
+export const HASHTAG = 'SignedByTheBest';
 
 // Days without a reply before a letter shows as "Lost in the mail".
 export const LOST_AFTER_DAYS = 180;

@@ -1,9 +1,10 @@
 ---
 import '../styles/global.css';
 import { SITE, SOCIAL } from '../config';
+import StampModal from '../components/StampModal.astro';
 
-interface Props { title?: string; description?: string }
-const { title, description = SITE.tagline } = Astro.props;
+interface Props { title?: string; description?: string; image?: string }
+const { title, description = SITE.tagline, image = '/brand/og.png' } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
@@ -12,7 +13,7 @@ const links = [
   ['/tracker', 'Tracker'],
   ['/gallery', 'Signed'],
   ['/episodes', 'Episodes'],
-  ['/support', 'Sponsor'],
+  ['/support', 'Buy a stamp'],
   ['/donate', 'Donate an item'],
   ['/about', 'About'],
 ];
@@ -31,7 +32,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <meta name="theme-color" content="#04050c" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta property="og:image" content={new URL('/brand/og.png', Astro.site).href} />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -69,6 +70,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
     <main><slot /></main>
 
+    <StampModal />
+
     <dialog class="lightbox" id="lightbox">
       <button class="lb-close" aria-label="Close">✕</button>
       <div class="lb-stage">
@@ -89,7 +92,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
           <img class="footer-logo" src="/brand/logo.webp" alt={SITE.name} width="2172" height="724" loading="lazy" />
           <p class="disclaimer">
             A family fan project. Not affiliated with, endorsed or sponsored by Panini, FIFA, or any club or player.
-            All trademarks belong to their owners. Payments support postage and are not tax-deductible donations.
+            All trademarks belong to their owners. Stamps are optional gifts toward postage; nothing is sold.
           </p>
         </div>
         <div style="display:flex; gap:16px; align-items:flex-start">

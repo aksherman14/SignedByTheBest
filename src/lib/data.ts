@@ -1,7 +1,7 @@
 import teamsRaw from '../data/teams.json';
 import stickersRaw from '../data/stickers.json';
 import episodesRaw from '../data/episodes.json';
-import { SITE, LOST_AFTER_DAYS, PAY } from '../config';
+import { SITE, LOST_AFTER_DAYS } from '../config';
 
 export type Status = 'not_sent' | 'mailed' | 'resent' | 'signed' | 'unsigned' | 'lost';
 
@@ -17,7 +17,13 @@ export interface Sticker {
   image?: string;
   back?: string;
   featured?: boolean;
+  /** Everyone who bought a stamp for this sticker (unlimited). */
+  supporters?: Sponsor[];
+  /** Legacy single sponsor; merged into supporters. */
   sponsor?: Sponsor;
+  /** Player's official social handles, without @, for tagging in shares. */
+  ig?: string;
+  x?: string;
 }
 export interface Team { code: string; name: string; flag: string }
 export interface Episode {
@@ -38,7 +44,13 @@ function effectiveStatus(s: Sticker): Status {
 }
 
 export const teams: Team[] = teamsRaw as Team[];
-export const stickers: Sticker[] = (stickersRaw as Sticker[]).map((s) => ({ ...s, status: effectiveStatus(s) }));
+export const stickers: Sticker[] = (stickersRaw as Sticker[]).map((s) => ({
+  ...s,
+  status: effectiveStatus(s),
+  supporters: [...(s.supporters ?? []), ...(s.sponsor ? [s.sponsor] : [])],
+}));
+export const stickerById = (id: string) => stickers.find((s) => s.id.toLowerCase() === id.toLowerCase());
+export const slug = (s: Sticker) => s.id.toLowerCase();
 export const episodes: Episode[] = (episodesRaw as Episode[]).sort((a, b) => b.number - a.number);
 
 export const teamByCode = (code: string) => teams.find((t) => t.code === code);
@@ -55,14 +67,28 @@ export const STATUS_LABEL: Record<Status, string> = {
 
 export const isWaiting = (s: Sticker) => s.status === 'mailed' || s.status === 'resent';
 
-/** Which support button a sticker gets, if any. */
-export function supportAction(s: Sticker): { label: string; href: string } | null {
-  if (s.sponsor || s.status === 'signed') return null;
-  const ref = encodeURIComponent(s.id);
-  if (isWaiting(s)) {
-    return { label: `Sponsor this letter · $${PAY.pricePerLetter}`, href: PAY.sponsorLetter ? `${PAY.sponsorLetter}?client_reference_id=${ref}` : '/support#coming-soon' };
+export const supporterLabel = (p: Sponsor) => `${p.name}${p.country ? ` ${flagOf(p.country)}` : ''}`;
+
+/** Country code (US, GB…) → flag emoji; anything else is shown as-is. */
+export function flagOf(c: string) {
+  return /^[A-Za-z]{2}$/.test(c)
+    ? String.fromCodePoint(...[...c.toUpperCase()].map((ch) => 0x1f1a5 + ch.charCodeAt(0)))
+    : c;
+}
+
+/** Players ranked by number of stamps. */
+export const mostSupported = (n = 10) =>
+  stickers.filter((s) => s.supporters!.length).sort((a, b) => b.supporters!.length - a.supporters!.length).slice(0, n);
+
+/** Fans ranked by stamps given (anonymous excluded). */
+export function topGivers(n = 10) {
+  const m = new Map<string, { name: string; country?: string; count: number }>();
+  for (const s of stickers) for (const p of s.supporters!) {
+    if (/^anon/i.test(p.name)) continue;
+    const k = `${p.name}|${p.country ?? ''}`.toLowerCase();
+    m.set(k, { ...p, count: (m.get(k)?.count ?? 0) + 1 });
   }
-  return { label: `Adopt & send · $${PAY.pricePerLetter}`, href: PAY.adoptSticker ? `${PAY.adoptSticker}?client_reference_id=${ref}` : '/support#coming-soon' };
+  return [...m.values()].sort((a, b) => b.count - a.count).slice(0, n);
 }
 
 export function stats() {
@@ -79,7 +105,7 @@ export function stats() {
     // Until every letter is in the data, assume anything not back yet is still in flight.
     waiting: Math.max(waiting.length, lettersSent - returned.length - signed.filter((s) => !s.returned).length),
     lettersSent,
-    sponsors: stickers.filter((s) => s.sponsor).length,
+    sponsors: stickers.reduce((n, s) => n + s.supporters!.length, 0),
     avgDays: avg,
     pct: Math.round((signed.length / SITE.totalStickers) * 1000) / 10,
   };

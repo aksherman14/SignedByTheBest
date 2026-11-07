@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import StickerCard from '../../components/StickerCard.astro';
 import { teams, stickersFor } from '../../lib/data';
-import { PAY } from '../../config';
 
 export function getStaticPaths() {
   return teams.map((t) => ({ params: { team: t.code.toLowerCase() }, props: { team: t } }));
@@ -11,7 +10,6 @@ const { team } = Astro.props;
 const list = stickersFor(team.code);
 const signed = list.filter((s) => s.status === 'signed').length;
 const pct = list.length ? Math.round((signed / list.length) * 100) : 0;
-const teamLink = PAY.adoptTeam ? `${PAY.adoptTeam}?client_reference_id=TEAM-${team.code}` : '/support#coming-soon';
 ---
 <Base title={team.name} description={`Autograph progress for ${team.name} stickers.`}>
   <section class="page-head">
@@ -20,7 +18,6 @@ const teamLink = PAY.adoptTeam ? `${PAY.adoptTeam}?client_reference_id=TEAM-${te
       <h1 style="margin-top:16px">{team.flag} <span class="grad">{team.name}</span></h1>
       <p class="lead">{signed} of {list.length} signed</p>
       <div class="progress" style="max-width:520px"><span data-width={`${pct}%`}></span></div>
-      <p style="margin-top:24px"><a class="btn gold" href={teamLink}>Adopt the whole team · ${PAY.pricePerTeam}</a></p>
     </div>
   </section>
   <section style="padding-top:0">

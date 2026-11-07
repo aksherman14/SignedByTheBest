@@ -390,3 +390,12 @@ h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
   -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%);
   mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%);
 }
+
+/* Stamp jar on cards */
+.card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.card-actions .btn { flex: 1; justify-content: center; }
+.stamps summary { cursor: pointer; list-style: none; }
+.stamps summary::-webkit-details-marker { display: none; }
+.stamps ul { margin: 6px 0 0; padding-left: 1.1em; font-size: .8rem; color: var(--muted); max-height: 140px; overflow: auto; }
+.card-link { color: inherit; }
+.card-link:hover { color: var(--cyan); }

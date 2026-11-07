@@ -1,10 +1,22 @@
 ---
-import { STATUS_LABEL, supportAction, isWaiting, fmtDate, teamByCode, type Sticker } from '../lib/data';
+import { STATUS_LABEL, isWaiting, fmtDate, teamByCode, supporterLabel, slug, type Sticker } from '../lib/data';
 interface Props { s: Sticker; showTeam?: boolean }
 const { s, showTeam = false } = Astro.props;
 const team = teamByCode(s.team);
-const action = supportAction(s);
 const initials = s.player.split(' ').map((w) => w[0]).join('').slice(0, 3);
+const sup = s.supporters ?? [];
+const shown = sup.slice(0, 3);
+// Data the stamp/share popup needs
+const stampData = {
+  'data-id': s.id,
+  'data-player': s.player,
+  'data-team': team ? `${team.flag} ${team.name}` : '',
+  'data-image': s.image ?? '',
+  'data-ig': s.ig ?? '',
+  'data-x': s.x ?? '',
+  'data-url': `/s/${slug(s)}`,
+  'data-signed': s.status === 'signed' ? '1' : '',
+};
 ---
 <article class={`card ${s.status}`} data-status={s.status} data-search={`${s.player} ${s.club ?? ''} ${team?.name ?? ''}`.toLowerCase()}>
   {s.image ? (
@@ -15,7 +27,7 @@ const initials = s.player.split(' ').map((w) => w[0]).join('').slice(0, 3);
   ) : (
     <div class="portrait"><span>{initials}</span></div>
   )}
-  <h3>{s.player}</h3>
+  <h3><a href={`/s/${slug(s)}`} class="card-link">{s.player}</a></h3>
   <div class="meta mono">
     {s.id}{s.club && ` · ${s.club}`}{showTeam && team && ` · ${team.flag} ${team.name}`}
   </div>
@@ -23,11 +35,15 @@ const initials = s.player.split(' ').map((w) => w[0]).join('').slice(0, 3);
     <span class={`chip ${s.status}`}>{STATUS_LABEL[s.status]}</span>
     {isWaiting(s) && s.sent && <span class="meta mono" data-sent={s.sent}></span>}
     {s.status === 'signed' && s.returned && <span class="meta mono">Returned {fmtDate(s.returned)}</span>}
-    {s.sponsor && (
-      <span class="sponsor">
-        {s.status === 'signed' ? 'Sponsored by' : 'Waiting with'} {s.sponsor.name}{s.sponsor.country ? ` · ${s.sponsor.country}` : ''}
-      </span>
+    {sup.length > 0 && (
+      <details class="stamps">
+        <summary class="sponsor">✉️ {sup.length} stamp{sup.length > 1 ? 's' : ''} · {shown.map(supporterLabel).join(', ')}{sup.length > 3 ? ` +${sup.length - 3}` : ''}</summary>
+        <ul>{sup.map((p) => <li>{supporterLabel(p)}</li>)}</ul>
+      </details>
     )}
-    {action && <a class="btn sm ghost" href={action.href}>{action.label}</a>}
+    <div class="card-actions">
+      <button type="button" class="btn sm stamp-btn" {...stampData}>✉️ Buy a stamp</button>
+      <button type="button" class="btn sm ghost share-btn" {...stampData} aria-label={`Share ${s.player}`}>Share</button>
+    </div>
   </div>
 </article>

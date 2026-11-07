@@ -1,0 +1,254 @@
+---
+import { TIP } from '../config';
+const hasAny = Boolean(TIP.venmo || TIP.cashapp || TIP.zelle);
+---
+<dialog class="stamp-modal" id="stamp-modal" aria-labelledby="sm-title">
+  <button class="lb-close sm-close" aria-label="Close">✕</button>
+
+  <!-- Step 1: tip -->
+  <section class="sm-step" data-step="tip">
+    <span class="eyebrow">Buy us a stamp</span>
+    <h2 id="sm-title" class="sm-h">✉️ <span data-f="player"></span></h2>
+    <p class="sm-p">Totally optional. Every stamp helps a letter reach a player. Send any amount you like.</p>
+
+    <div class="sm-code">
+      <span class="mono">Put this in the payment note</span>
+      <div class="sm-code-row">
+        <code data-f="code"></code>
+        <button type="button" class="btn sm ghost" data-copy="code">Copy</button>
+      </div>
+    </div>
+
+    {hasAny ? (
+      <div class="sm-pay">
+        {TIP.venmo && (
+          <a class="pay venmo" target="_blank" rel="noopener" href={`https://venmo.com/u/${TIP.venmo}`}>
+            <b>Venmo</b><span class="mono">@{TIP.venmo}</span>
+          </a>
+        )}
+        {TIP.cashapp && (
+          <a class="pay cashapp" target="_blank" rel="noopener" data-cash={TIP.cashapp} href={`https://cash.app/$${TIP.cashapp}`}>
+            <b>Cash App</b><span class="mono">${TIP.cashapp}</span>
+          </a>
+        )}
+        {TIP.zelle && (
+          <button type="button" class="pay zelle" data-copy-text={TIP.zelle}>
+            <b>Zelle</b><span class="mono">{TIP.zelle}</span><small>Tap to copy · send from your bank app</small>
+          </button>
+        )}
+      </div>
+    ) : (
+      <p class="chip mailed sm-soon">Tip options open soon. You can still share below!</p>
+    )}
+
+    <div class="sm-nav">
+      {hasAny && <button type="button" class="btn" data-go="claim">I sent it → add my name</button>}
+      <button type="button" class="btn ghost" data-go="share">Just share instead</button>
+    </div>
+  </section>
+
+  <!-- Step 2: claim -->
+  <section class="sm-step" data-step="claim" hidden>
+    <span class="eyebrow">Almost done</span>
+    <h2 class="sm-h">Put your name on it</h2>
+    <p class="sm-p">We'll match your payment, add you to <b data-f="player"></b>'s card, and email you when it comes back signed.</p>
+    <form class="form sm-form" name="stamp" method="POST" data-netlify="true" netlify-honeypot="company">
+      <input type="hidden" name="form-name" value="stamp" />
+      <input type="hidden" name="sticker" />
+      <input type="hidden" name="code" />
+      <p hidden><label>Leave empty <input name="company" /></label></p>
+      <div class="row2">
+        <label>First name <input name="name" required autocomplete="given-name" /></label>
+        <label>Email <input name="email" type="email" required autocomplete="email" /></label>
+      </div>
+      <div class="row2">
+        <label>Country <input name="country" placeholder="e.g. US" autocomplete="country" /></label>
+        <label>Paid with
+          <select name="method">
+            {TIP.venmo && <option>Venmo</option>}
+            {TIP.cashapp && <option>Cash App</option>}
+            {TIP.zelle && <option>Zelle</option>}
+          </select>
+        </label>
+      </div>
+      <label class="sm-check"><input type="checkbox" name="anonymous" value="yes" /> Show me as Anonymous</label>
+      <p class="sm-err" hidden>Couldn't send. Please try again.</p>
+      <div class="sm-nav">
+        <button class="btn" type="submit">Add my stamp</button>
+        <button type="button" class="btn ghost" data-go="tip">← Back</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Step 3: share -->
+  <section class="sm-step" data-step="share" hidden>
+    <span class="eyebrow" data-f="share-eyebrow">Spread the word</span>
+    <h2 class="sm-h">Tag <span data-f="player"></span></h2>
+    <p class="sm-p">Players and clubs notice when fans tag them. A share might be what gets this sticker signed.</p>
+    <textarea class="sm-caption mono" rows="4" readonly></textarea>
+    <div class="sm-share">
+      <a class="btn sm" data-share="x" target="_blank" rel="noopener">Post on X</a>
+      <a class="btn sm" data-share="facebook" target="_blank" rel="noopener">Facebook</a>
+      <a class="btn sm" data-share="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+      <button type="button" class="btn sm gold" data-share="story">Instagram story image</button>
+      <button type="button" class="btn sm ghost" data-share="copy">Copy caption</button>
+      <button type="button" class="btn sm ghost" data-share="native" hidden>More…</button>
+    </div>
+    <p class="sm-p sm-ig-tip mono">Instagram: download the story image, post it, and paste the caption. Tag <b data-f="ig-tag"></b>.</p>
+  </section>
+</dialog>
+
+<style>
+  .stamp-modal {
+    border: 1px solid var(--line); border-radius: 20px; padding: 28px; color: var(--text);
+    background: linear-gradient(160deg, rgba(18,24,52,.97), rgba(6,8,20,.98));
+    width: min(560px, 94vw); max-height: 92vh; overflow: auto;
+    box-shadow: 0 40px 120px -20px rgba(0,0,0,.9), 0 0 80px -30px var(--cyan);
+  }
+  .stamp-modal::backdrop { background: rgba(4,5,12,.8); backdrop-filter: blur(8px); }
+  .sm-step { padding: 0; }
+  .sm-close { top: 12px; right: 12px; }
+  .sm-h { font-size: clamp(1.8rem, 5vw, 2.4rem); margin: 8px 0 6px; }
+  .sm-p { color: var(--muted); margin: 0 0 16px; }
+  .sm-code { border: 1px dashed rgba(255,207,74,.5); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
+  .sm-code > span { font-size: .72rem; color: var(--gold); letter-spacing: .1em; text-transform: uppercase; }
+  .sm-code-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+  .sm-code code { font: 700 1.3rem var(--mono); color: var(--text); }
+  .sm-pay { display: grid; gap: 10px; margin-bottom: 18px; }
+  .pay {
+    all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px;
+    padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(4,5,12,.6);
+    transition: border-color .2s, transform .2s;
+  }
+  .pay:hover { transform: translateY(-2px); }
+  .pay b { font-size: 1.05rem; }
+  .pay span { color: var(--muted); font-size: .85rem; }
+  .pay small { color: var(--muted); font-size: .72rem; }
+  .pay.venmo:hover { border-color: #3d95ce; }
+  .pay.cashapp:hover { border-color: #00d64f; }
+  .pay.zelle:hover { border-color: #a0f; }
+  .sm-soon { margin: 0 0 18px; }
+  .sm-nav { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sm-form { padding: 0; }
+  .sm-check { display: flex !important; gap: 8px; align-items: center; color: var(--text) !important; }
+  .sm-err { color: var(--red); margin: 0; }
+  .sm-caption {
+    width: 100%; resize: none; padding: 12px; border-radius: 12px; font-size: .82rem;
+    background: rgba(4,5,12,.7); color: var(--text); border: 1px solid var(--line); margin-bottom: 14px;
+  }
+  .sm-share { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .sm-ig-tip { font-size: .78rem; }
+</style>
+
+<script>
+  import { HANDLE, HASHTAG, SITE } from '../config';
+
+  const dlg = document.getElementById('stamp-modal') as HTMLDialogElement;
+  const $ = <T extends Element = HTMLElement>(sel: string) => dlg.querySelector<T>(sel)!;
+  let cur: DOMStringMap = {};
+  let claimed = false;
+
+  const fill = (k: string, v: string) => dlg.querySelectorAll<HTMLElement>(`[data-f="${k}"]`).forEach((e) => (e.textContent = v));
+  const show = (step: string) => {
+    dlg.querySelectorAll<HTMLElement>('.sm-step').forEach((s) => (s.hidden = s.dataset.step !== step));
+    if (step === 'share') buildShare();
+    dlg.scrollTop = 0;
+  };
+  const absUrl = () => new URL(cur.url || '/', location.origin).href;
+
+  function caption() {
+    const tag = cur.ig ? `@${cur.ig}` : cur.player;
+    const us = HANDLE ? ` @${HANDLE}` : '';
+    return claimed
+      ? `I just bought a stamp ✉️ to help get ${tag}'s sticker signed! Follow the mission${us} #${HASHTAG}\n${absUrl()}`
+      : cur.signed
+        ? `${tag} signed his sticker for a father & son mailing project ✍️⚽ Follow the mission${us} #${HASHTAG}\n${absUrl()}`
+        : `Help a father & son get ${tag}'s sticker signed ✉️⚽ Follow the mission${us} #${HASHTAG}\n${absUrl()}`;
+  }
+
+  function buildShare() {
+    const text = caption();
+    $<HTMLTextAreaElement>('.sm-caption').value = text;
+    // X uses the player's X handle if we have one
+    const xText = text.replace(cur.ig ? `@${cur.ig}` : '\u0000', cur.x ? `@${cur.x}` : cur.player);
+    $<HTMLAnchorElement>('[data-share="x"]').href = `https://x.com/intent/post?text=${encodeURIComponent(xText)}`;
+    $<HTMLAnchorElement>('[data-share="facebook"]').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(absUrl())}`;
+    $<HTMLAnchorElement>('[data-share="whatsapp"]').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    $('[data-share="native"]').hidden = !('share' in navigator);
+    fill('ig-tag', cur.ig ? `@${cur.ig}` : cur.player || '');
+    fill('share-eyebrow', claimed ? 'Thank you! ✉️' : 'Spread the word');
+  }
+
+  function open(btn: HTMLElement, step: 'tip' | 'share') {
+    cur = { ...btn.dataset };
+    claimed = false;
+    fill('player', cur.player || '');
+    fill('code', `SBB-${(cur.id || '').replace(/[^A-Z0-9]/gi, '')}`);
+    $<HTMLInputElement>('input[name="sticker"]').value = `${cur.id} · ${cur.player}`;
+    $<HTMLInputElement>('input[name="code"]').value = `SBB-${(cur.id || '').replace(/[^A-Z0-9]/gi, '')}`;
+    show(step);
+    dlg.showModal();
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const stamp = t.closest<HTMLElement>('.stamp-btn');
+    const share = t.closest<HTMLElement>('.share-btn');
+    if (stamp) open(stamp, 'tip');
+    if (share) open(share, 'share');
+  });
+
+  dlg.addEventListener('click', async (e) => {
+    const t = e.target as HTMLElement;
+    if (t === dlg || t.closest('.sm-close')) return dlg.close();
+    const go = t.closest<HTMLElement>('[data-go]');
+    if (go) return show(go.dataset.go!);
+    const copyBtn = t.closest<HTMLElement>('[data-copy],[data-copy-text]');
+    if (copyBtn) {
+      const v = copyBtn.dataset.copyText ?? $('[data-f="code"]').textContent ?? '';
+      await navigator.clipboard?.writeText(v).catch(() => {});
+      const old = copyBtn.innerHTML; copyBtn.classList.add('copied');
+      if (copyBtn.dataset.copy) { copyBtn.textContent = 'Copied ✓'; setTimeout(() => (copyBtn.innerHTML = old), 1500); }
+      return;
+    }
+    const sh = t.closest<HTMLElement>('[data-share]')?.dataset.share;
+    if (sh === 'copy') {
+      await navigator.clipboard?.writeText(caption()).catch(() => {});
+      const b = $('[data-share="copy"]'); b.textContent = 'Copied ✓'; setTimeout(() => (b.textContent = 'Copy caption'), 1500);
+    } else if (sh === 'native') {
+      navigator.share?.({ title: SITE.name, text: caption(), url: absUrl() }).catch(() => {});
+    } else if (sh === 'story') {
+      const { makeStory } = await import('../lib/story');
+      const blob = await makeStory({ player: cur.player!, team: cur.team, image: cur.image, signed: !!cur.signed, claimed });
+      const file = new File([blob], `signedbythebest-${(cur.id || 'story').toLowerCase()}.png`, { type: 'image/png' });
+      if ((navigator as any).canShare?.({ files: [file] })) {
+        navigator.share({ files: [file], text: caption() }).catch(() => {});
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      }
+    }
+  });
+
+  // Claim form → Netlify Forms via fetch, then go to share step
+  const form = $<HTMLFormElement>('.sm-form');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('.sm-err'); err.hidden = true;
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    btn.disabled = true;
+    try {
+      const body = new URLSearchParams(new FormData(form) as any).toString();
+      const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+      if (!r.ok) throw new Error(String(r.status));
+      claimed = true;
+      form.reset();
+      show('share');
+    } catch {
+      err.hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>

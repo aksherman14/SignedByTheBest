@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import StickerCard from '../../components/StickerCard.astro';
+import { stickers, slug, teamByCode, STATUS_LABEL, supporterLabel, type Sticker } from '../../lib/data';
+
+export function getStaticPaths() {
+  return stickers.map((s) => ({ params: { id: slug(s) }, props: { s } }));
+}
+const { s } = Astro.props as { s: Sticker };
+const team = teamByCode(s.team);
+const sup = s.supporters ?? [];
+const title = s.status === 'signed' ? `${s.player} — signed!` : `Help get ${s.player}'s sticker signed`;
+const desc = s.status === 'signed'
+  ? `${s.player} signed his sticker for a father & son mailing project. ${sup.length ? `${sup.length} fans chipped in.` : ''}`
+  : `${s.player}'s sticker is ${STATUS_LABEL[s.status].toLowerCase()}. Buy a stamp or share to help it come back signed.`;
+---
+<Base title={title} description={desc} image={s.image}>
+  <section class="page-head">
+    <div class="wrap s-grid reveal">
+      <div class="s-card"><StickerCard s={s} /></div>
+      <div>
+        <span class="eyebrow">{team?.flag} {team?.name} · {s.id}</span>
+        <h1>{s.player}</h1>
+        <p class="lead">{s.club}</p>
+        <p><span class={`chip ${s.status}`}>{STATUS_LABEL[s.status]}</span></p>
+        <h2 style="font-size:1.6rem; margin-top:28px">✉️ {sup.length} stamp{sup.length === 1 ? '' : 's'}</h2>
+        {sup.length
+          ? <ul class="s-sup">{sup.map((p) => <li>{supporterLabel(p)}</li>)}</ul>
+          : <p class="lead">Be the first to buy a stamp for this one.</p>}
+        <p style="margin-top:20px"><a href="/tracker">← Back to the tracker</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .s-grid { display: grid; grid-template-columns: 340px 1fr; gap: 48px; align-items: start; }
+  .s-card { perspective: 1200px; }
+  .s-sup { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+  .s-sup li { padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; font-size: .9rem; }
+  @media (max-width: 760px) { .s-grid { grid-template-columns: 1fr; } .s-card { max-width: 320px; } }
+</style>
