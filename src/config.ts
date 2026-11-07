@@ -11,8 +11,8 @@ export const SITE = {
 
 // Paste full profile URLs. Empty = hidden.
 export const SOCIAL = {
-  instagram: '', // e.g. https://instagram.com/signedbythebest
-  youtube: '', // e.g. https://youtube.com/@signedbythebest
+  instagram: 'https://www.instagram.com/signedbythebest',
+  youtube: 'https://www.youtube.com/@signedbythebest-wc26',
   tiktok: '', // e.g. https://tiktok.com/@signedbythebest
 };
 
@@ -26,7 +26,7 @@ export const TIP = {
 };
 
 // Our own social handle to tag in fan shares (without @). Leave empty to skip.
-export const HANDLE = '';
+export const HANDLE = 'signedbythebest';
 export const HASHTAG = 'SignedByTheBest';
 
 // Days without a reply before a letter shows as "Lost in the mail".
