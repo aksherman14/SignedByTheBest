@@ -17,6 +17,37 @@ function ll(lat: number, lon: number, r = R) {
   return new THREE.Vector3(-r * Math.sin(phi) * Math.cos(th), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(th));
 }
 
+function footballSeams(r: number) {
+  const p = (1 + Math.sqrt(5)) / 2;
+  const V = [[-1, p, 0], [1, p, 0], [-1, -p, 0], [1, -p, 0], [0, -1, p], [0, 1, p], [0, -1, -p], [0, 1, -p], [p, 0, -1], [p, 0, 1], [-p, 0, -1], [-p, 0, 1]]
+    .map(([x, y, z]) => new THREE.Vector3(x, y, z));
+  const adj = (a: number, b: number) => Math.abs(V[a].distanceTo(V[b]) - 2) < 1e-3;
+  const cut = (a: number, b: number) => V[a].clone().lerp(V[b], 1 / 3);
+  const arc = (a: THREE.Vector3, b: THREE.Vector3, out: number[]) => {
+    for (let i = 0; i < 10; i++) {
+      const s = a.clone().lerp(b, i / 10).normalize().multiplyScalar(r);
+      const e = a.clone().lerp(b, (i + 1) / 10).normalize().multiplyScalar(r);
+      out.push(s.x, s.y, s.z, e.x, e.y, e.z);
+    }
+  };
+  const pent: number[] = [], hex: number[] = [];
+  for (let v = 0; v < 12; v++) {
+    const nb = [...Array(12).keys()].filter((n) => n !== v && adj(v, n));
+    for (let i = 0; i < nb.length; i++) for (let j = i + 1; j < nb.length; j++) {
+      if (adj(nb[i], nb[j])) arc(cut(v, nb[i]), cut(v, nb[j]), pent);
+    }
+    for (const n of nb) if (n > v) arc(cut(v, n), cut(n, v), hex);
+  }
+  const g = new THREE.Group();
+  const seg = (pts: number[], color: number, opacity: number) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+  };
+  g.add(seg(pent, 0xffffff, 0.35), seg(hex, 0x3df5ff, 0.16));
+  return g;
+}
+
 export function mountGlobe(host: HTMLElement) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer: THREE.WebGLRenderer;
@@ -50,8 +81,8 @@ export function mountGlobe(host: HTMLElement) {
   // Inner core + wire shell
   world.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.985, 48, 48),
     new THREE.MeshBasicMaterial({ color: 0x070a1c, transparent: true, opacity: 0.85 })));
-  world.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.002, 24, 16),
-    new THREE.MeshBasicMaterial({ color: 0x3df5ff, wireframe: true, transparent: true, opacity: 0.06 })));
+  // Football panel seams (truncated icosahedron projected onto the sphere)
+  world.add(footballSeams(R * 1.004));
 
   // Atmosphere glow (fresnel)
   const atmo = new THREE.Mesh(

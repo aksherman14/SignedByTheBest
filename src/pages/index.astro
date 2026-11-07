@@ -19,6 +19,7 @@ const ep = episodes[0];
           <a class="btn ghost" href="/support">Sponsor a letter</a>
         </div>
         <div class="hud mono">
+          <span class="live">LIVE</span>
           <span><b data-count={st.lettersSent}>0</b> letters out</span>
           <span><b data-count={st.signed}>0</b> signed</span>
           <span><b data-count={st.waiting}>0</b> in flight</span>
@@ -28,9 +29,11 @@ const ep = episodes[0];
     </div>
   </section>
 
+  <hr class="halfway" />
+
   <section>
     <div class="wrap reveal">
-      <span class="eyebrow">Mission progress</span>
+      <span class="eyebrow">Mission progress · Scoreboard</span>
       <h2><span data-count={st.signed}>0</span> / {st.total} <span class="grad">signed</span></h2>
       <div class="progress"><span data-width={`${Math.max(st.pct, 0.6)}%`}></span></div>
       <div class="stats" style="margin-top:24px">
@@ -61,9 +64,9 @@ const ep = episodes[0];
       <span class="eyebrow">How it works</span>
       <h2>Album → envelope → <span class="grad">autograph</span></h2>
       <div class="steps">
-        <div class="glass glow step"><span class="step-n mono">01</span><h3>We mail the sticker</h3><p>Each player sticker goes to his club with a letter from Ibrahim and a return envelope.</p></div>
-        <div class="glass glow step"><span class="step-n mono">02</span><h3>The wait begins</h3><p>Every letter gets a live day counter on the tracker. Some come back in weeks, some never.</p></div>
-        <div class="glass glow step"><span class="step-n mono">03</span><h3>Mail day</h3><p>We open returns on camera, scan the signature, and add it to the gallery.</p></div>
+        <div class="glass glow step"><span class="minute">01' · Kick-off</span><h3>We mail the sticker</h3><p>Each player sticker goes to his club with a letter from Ibrahim and a return envelope.</p></div>
+        <div class="glass glow step"><span class="minute">45' · Half-time</span><h3>The wait begins</h3><p>Every letter gets a live day counter on the tracker. Some come back in weeks, some never.</p></div>
+        <div class="glass glow step"><span class="minute">90' · Full-time</span><h3>Mail day</h3><p>We open returns on camera, scan the signature, and add it to the gallery.</p></div>
       </div>
     </div>
   </section>
