@@ -20,6 +20,7 @@ const pct = list.length ? Math.round((signed / list.length) * 100) : 0;
       <h1 style="margin-top:16px">{team.flag} <span class="grad">{team.name}</span></h1>
       <p class="lead">{signed} of {list.length} signed</p>
       <div class="progress" style="max-width:520px"><span data-width={`${pct}%`}></span></div>
+      {team.code === 'FWC' && <p style="margin-top:20px"><a class="btn gold" href="/vote">🗳️ Vote who we mail these to next</a></p>}
     </div>
   </section>
   <section style="padding-top:0">

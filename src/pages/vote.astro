@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Vote from '../components/Vote.astro';
+import { polls, isOpen } from '../lib/vote-core';
+const open = polls.filter(isOpen);
+const groups = [
+  { title: 'Emblems, mascots & ball', ids: [1, 2, 3, 4, 5] },
+  { title: 'Host countries', ids: [6, 7, 8] },
+  { title: 'World Cup winners', ids: [12, 13, 14, 15, 16, 17, 18, 19] },
+];
+---
+<Base title="Fan vote" description="Pick who we mail the World Cup special stickers to next. The winner gets one in the post.">
+  <section class="page-head">
+    <div class="wrap reveal">
+      <span class="eyebrow">Fan vote</span>
+      <h1>You pick <span class="grad">who signs.</span></h1>
+      <p class="lead">
+        We've mailed the special stickers once already. Now you decide who gets the next copy:
+        a legend from that winning team, a host-country star, or anyone in the album. The top name on each one gets mailed.
+      </p>
+      <p class="mono" style="color:var(--muted); font-size:.85rem">One vote per sticker. Names are checked. New names are reviewed before they count.</p>
+    </div>
+  </section>
+
+  {groups.map((g) => (
+    <section style="padding-top:0">
+      <div class="wrap reveal">
+        <h2 style="font-size:2rem">{g.title}</h2>
+        <div class="vgrid">
+          {open.filter((p) => g.ids.includes(p.num)).map((p) => <Vote poll={p} compact />)}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; margin-top: 18px; }
+</style>

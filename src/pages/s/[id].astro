@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import StickerCard from '../../components/StickerCard.astro';
+import Vote from '../../components/Vote.astro';
+import { polls } from '../../lib/vote-core';
 import { stickers, slug, teamByCode, STATUS_LABEL, supporterLabel, type Sticker } from '../../lib/data';
 
 export function getStaticPaths() {
@@ -8,6 +10,7 @@ export function getStaticPaths() {
 }
 const { s } = Astro.props as { s: Sticker };
 const team = teamByCode(s.team);
+const poll = polls.find((p) => p.id === s.id);
 const sup = s.supporters ?? [];
 const title = s.status === 'signed' ? `${s.player} — signed!` : `Help get ${s.player}'s sticker signed`;
 const desc = s.status === 'signed'
@@ -27,6 +30,7 @@ const desc = s.status === 'signed'
         {sup.length
           ? <ul class="s-sup">{sup.map((p) => <li>{supporterLabel(p)}</li>)}</ul>
           : <p class="lead">Be the first to buy a stamp for this one.</p>}
+        {poll && <div style="margin-top:28px"><Vote poll={poll} /></div>}
         <p style="margin-top:20px"><a href="/tracker">← Back to the tracker</a></p>
       </div>
     </div>

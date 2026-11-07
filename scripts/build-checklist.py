@@ -87,6 +87,16 @@ for line in (CL / 'base.txt').read_text(encoding='utf-8').splitlines():
             continue
         add({'id': sid, 'team': code, 'num': i, 'set': 'base', 'player': FIX.get(sid, player)})
 
+# FWC specials (emblems, mascots, hosts, World Cup history) from src/data/fwc.json
+for f in json.loads((DATA / 'fwc.json').read_text(encoding='utf-8')):
+    e = {'id': f['id'], 'team': 'FWC', 'num': f['num'], 'set': 'special', 'kind': 'special', 'player': f['title']}
+    old = existing.get(f['id'], {})
+    if not old.get('status') or old.get('status') == 'unknown':
+        e['status'] = f.get('status', 'unknown')
+    if f.get('note'):
+        e['note'] = f['note']
+    add(e)
+
 counter = {}
 for line in (CL / 'update.txt').read_text(encoding='utf-8').splitlines():
     if not line.strip():
@@ -102,7 +112,7 @@ for sid, s in existing.items():
     if sid not in seen:
         out.append(s)
 
-teams = [{'code': c, 'name': n, 'flag': f} for c, (n, f, _) in sorted(TEAMS.items(), key=lambda kv: kv[1][0])]
+teams = [{'code': 'FWC', 'name': 'World Cup specials', 'flag': '\U0001F3C6'}] + [{'code': c, 'name': n, 'flag': f} for c, (n, f, _) in sorted(TEAMS.items(), key=lambda kv: kv[1][0])]
 (DATA / 'teams.json').write_text(json.dumps(teams, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 (DATA / 'stickers.json').write_text(
     '[\n' + ',\n'.join('  ' + json.dumps(s, ensure_ascii=False) for s in out) + '\n]\n', encoding='utf-8')
@@ -110,4 +120,5 @@ teams = [{'code': c, 'name': n, 'flag': f} for c, (n, f, _) in sorted(TEAMS.item
 base = sum(1 for s in out if s.get('set') == 'base' and s.get('kind') != 'team')
 photos = sum(1 for s in out if s.get('kind') == 'team')
 upd = sum(1 for s in out if s.get('set') == 'update')
-print(f'teams={len(teams)} base_players={base} team_photos={photos} update_players={upd} total={len(out)} kept_from_existing={len(existing)}')
+specials = sum(1 for s in out if s.get('kind') == 'special')
+print(f'specials={specials} teams={len(teams)} base_players={base} team_photos={photos} update_players={upd} total={len(out)} kept_from_existing={len(existing)}')

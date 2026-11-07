@@ -1,5 +1,10 @@
 [
   {
+    "code": "FWC",
+    "name": "World Cup specials",
+    "flag": "🏆"
+  },
+  {
     "code": "ALG",
     "name": "Algeria",
     "flag": "🇩🇿"

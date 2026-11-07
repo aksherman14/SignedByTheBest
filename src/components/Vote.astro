@@ -1,0 +1,134 @@
+---
+import { validNames, isOpen, type FwcPoll } from '../lib/vote-core';
+interface Props { poll: FwcPoll; compact?: boolean }
+const { poll, compact = false } = Astro.props;
+const open = isOpen(poll);
+const listId = `names-${poll.id}`;
+const names = validNames(poll);
+---
+<div class={`vote glass glow ${compact ? 'compact' : ''}`} data-vote={poll.id}>
+  <div class="v-head">
+    <span class="eyebrow">Fan vote · FWC {poll.num}</span>
+    <h3 class="v-title">{poll.title}</h3>
+    {open
+      ? <p class="v-sub">Who should we mail the next copy to? The winner gets one in the post.</p>
+      : <p class="v-sub">{poll.note ?? 'Not open for voting.'}</p>}
+  </div>
+
+  {open && (
+    <>
+      <div class="v-results" aria-live="polite"><p class="v-empty mono">No votes yet. Be the first!</p></div>
+
+      {poll.featured.length > 0 && (
+        <div class="v-quick">
+          {poll.featured.map((n) => <button type="button" class="btn sm ghost v-pick" data-name={n}>{n}</button>)}
+        </div>
+      )}
+
+      <form class="v-form">
+        <input name="name" list={listId} autocomplete="off" placeholder="Or type a name…" maxlength="60" required />
+        <datalist id={listId}>{names.map((n) => <option value={n} />)}</datalist>
+        <button class="btn sm" type="submit">Vote</button>
+      </form>
+      <div class="v-msg" role="status"></div>
+    </>
+  )}
+</div>
+
+<style is:global>
+  .vote { padding: 24px; display: grid; gap: 14px; align-content: start; }
+  .vote .v-title { font-size: 1.25rem; margin: 6px 0 2px; }
+  .vote .v-sub { color: var(--muted); margin: 0; font-size: .92rem; }
+  .vote .v-results { display: grid; gap: 8px; }
+  .vote .v-row { display: grid; gap: 4px; }
+  .vote .v-row .top { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; }
+  .vote .v-row .top .mono { color: var(--muted); white-space: nowrap; }
+  .vote .v-row .top b.v-lead::after { content: ' 👑'; }
+  .vote .v-bar { height: 8px; border-radius: 99px; background: rgba(120,160,255,.1); overflow: hidden; }
+  .vote .v-bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--violet)); transition: width 1s cubic-bezier(.2,.8,.2,1); }
+  .vote .v-empty { color: var(--muted); font-size: .82rem; margin: 0; }
+  .vote .v-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .vote .v-form { display: flex; gap: 8px; }
+  .vote .v-form input {
+    flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; font: inherit; color: var(--text);
+    background: rgba(4,5,12,.7); border: 1px solid var(--line);
+  }
+  .vote .v-form input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+  .vote .v-msg { font-size: .88rem; min-height: 1.2em; }
+  .vote .v-msg.ok { color: var(--green); }
+  .vote .v-msg.warn { color: var(--gold); }
+  .vote .v-msg.err { color: var(--red); }
+  .vote .v-msg .btn { margin: 6px 6px 0 0; }
+  .vote.voted .v-quick, .vote.voted .v-form { display: none; }
+  .compact .v-sub { font-size: .85rem; }
+</style>
+
+<script>
+  type Row = { name: string; votes: number };
+  const KEY = 'sbb-voted';
+  const voted = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+  const remember = (id: string, name: string) => { try { localStorage.setItem(KEY, JSON.stringify({ ...voted(), [id]: name })); } catch {} };
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  function render(el: HTMLElement, rows: Row[], total: number, mine?: string) {
+    const box = el.querySelector('.v-results')!;
+    if (!rows.length) return;
+    const top = rows.slice(0, 5);
+    box.innerHTML = top.map((r, i) => `
+      <div class="v-row">
+        <div class="top"><b class="${i === 0 ? 'v-lead' : ''}">${esc(r.name)}${r.name === mine ? ' · your vote' : ''}</b><span class="mono">${r.votes} · ${Math.round((r.votes / total) * 100)}%</span></div>
+        <div class="v-bar"><span style="width:0" data-w="${(r.votes / rows[0].votes) * 100}%"></span></div>
+      </div>`).join('') + (rows.length > 5 ? `<p class="v-empty mono">+${rows.length - 5} more · ${total} votes</p>` : `<p class="v-empty mono">${total} vote${total === 1 ? '' : 's'}</p>`);
+    requestAnimationFrame(() => box.querySelectorAll<HTMLElement>('[data-w]').forEach((b) => (b.style.width = b.dataset.w!)));
+  }
+
+  function msg(el: HTMLElement, html: string, cls: string) {
+    const m = el.querySelector<HTMLElement>('.v-msg')!;
+    m.className = `v-msg ${cls}`; m.innerHTML = html;
+  }
+
+  async function cast(el: HTMLElement, name: string) {
+    const id = el.dataset.vote!;
+    msg(el, 'Checking…', '');
+    try {
+      const r = await fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sticker: id, name }) });
+      const d = await r.json();
+      if (d.status === 'ok') {
+        remember(id, d.name); el.classList.add('voted');
+        render(el, d.results, d.total, d.name);
+        msg(el, `✅ Vote counted for <b>${esc(d.name)}</b>. Thanks!`, 'ok');
+      } else if (d.status === 'suggest') {
+        msg(el, `Did you mean:<br>${d.names.map((n: string) => `<button type="button" class="btn sm ghost v-pick" data-name="${esc(n)}">${esc(n)}</button>`).join('')}`, 'warn');
+      } else if (d.status === 'review') {
+        remember(id, name); el.classList.add('voted');
+        msg(el, `📝 ${esc(d.message)}`, 'warn');
+      } else if (d.status === 'already') {
+        el.classList.add('voted'); msg(el, esc(d.message), 'warn');
+      } else {
+        msg(el, esc(d.message || d.error || 'Something went wrong.'), 'err');
+      }
+    } catch {
+      msg(el, 'Voting opens soon. Check back!', 'err');
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-vote]').forEach(async (el) => {
+    const id = el.dataset.vote!;
+    if (!el.querySelector('.v-form')) return;
+    const mine = voted()[id];
+    if (mine) { el.classList.add('voted'); msg(el, `You voted for <b>${esc(mine)}</b>.`, 'ok'); }
+    el.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.v-pick');
+      if (b) cast(el, b.dataset.name!);
+    });
+    el.querySelector('form')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = el.querySelector<HTMLInputElement>('input[name="name"]')!;
+      if (input.value.trim()) cast(el, input.value.trim());
+    });
+    try {
+      const r = await fetch(`/api/vote?sticker=${encodeURIComponent(id)}`);
+      if (r.ok) { const d = await r.json(); render(el, d.results, d.total, mine); }
+    } catch {}
+  });
+</script>

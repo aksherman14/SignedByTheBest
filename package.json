@@ -10,10 +10,12 @@
     "import:csv": "node scripts/import-csv.mjs"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.8",
     "astro": "^7.4.7",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@netlify/functions": "^6.1.1",
     "@types/three": "^0.187.0"
   }
 }

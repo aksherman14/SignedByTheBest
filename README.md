@@ -68,3 +68,20 @@ Turn on email notifications there. Never publish a shipping address on the site.
 1. Netlify → Add new site → Import from GitHub → `aksherman14/signedbythebest`
 2. Build settings are read from `netlify.toml` (build `npm run build`, publish `dist`)
 3. Domain: Site settings → Domain management → Add `signedbythebest.com`
+
+## Fan vote (FWC specials)
+
+`/vote` lets fans pick who gets the next copy of each FWC special sticker.
+
+- Candidate lists live in `src/data/fwc.json` (`names`, `featured`; `pool: ["album"]` = any player in the album, `["album:USA"]` = that team's players). Double-check legends are still alive before mailing.
+- Typed names are checked: exact match counts, close matches get "Did you mean…?", unknown names go to a review queue (never shown publicly), links/junk are rejected. One vote per person per sticker.
+- Votes are stored in Netlify Blobs (no database). Runs on Netlify Functions in `netlify/functions/`.
+- **Review queue:** set an `ADMIN_TOKEN` environment variable in Netlify (Site configuration → Environment variables), then open `/admin/votes` and paste the token.
+
+## Social links
+
+Paste your profile URLs into `SOCIAL` in `src/config.ts` (Instagram, YouTube, TikTok). Icons appear in the header and footer automatically.
+
+## Deploying
+
+Work happens on the `dev` branch. Netlify only builds `main`, so merge `dev` → `main` when you want the live site updated.

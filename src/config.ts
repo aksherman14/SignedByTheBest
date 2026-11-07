@@ -9,9 +9,11 @@ export const SITE = {
   contactEmail: '', // e.g. hello@signedbythebest.com (leave empty to hide)
 };
 
+// Paste full profile URLs. Empty = hidden.
 export const SOCIAL = {
-  youtube: '', // e.g. https://youtube.com/@signedbythebest
   instagram: '', // e.g. https://instagram.com/signedbythebest
+  youtube: '', // e.g. https://youtube.com/@signedbythebest
+  tiktok: '', // e.g. https://tiktok.com/@signedbythebest
 };
 
 // "Buy us a stamp" tip jar. Fans tip from their own Venmo / Cash App / bank.
