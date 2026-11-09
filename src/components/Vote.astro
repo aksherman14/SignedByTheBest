@@ -36,7 +36,8 @@ const names = validNames(poll);
 </div>
 
 <style is:global>
-  .vote { padding: 24px; display: grid; gap: 14px; align-content: start; }
+  .vote { padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; }
+  @media (max-width: 480px) { .vote { padding: 18px; } }
   .vote .v-title { font-size: 1.25rem; margin: 6px 0 2px; }
   .vote .v-sub { color: var(--muted); margin: 0; font-size: .92rem; }
   .vote .v-results { display: grid; gap: 8px; }

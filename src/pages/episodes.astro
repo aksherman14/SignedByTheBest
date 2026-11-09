@@ -32,7 +32,7 @@ import { SOCIAL } from '../config';
               : <span class="mono">Coming soon</span>}
           </div>
           <div>
-            <span class="eyebrow">Episode {String(ep.number).padStart(2, '0')} · {fmtDate(ep.date)}</span>
+            <span class="eyebrow">Episode {String(ep.number).padStart(2, '0')}{ep.date && ` · ${fmtDate(ep.date)}`}</span>
             <h2 style="font-size:1.6rem; margin-top:10px">{ep.title}</h2>
             {ep.summary && <p style="color:var(--muted)">{ep.summary}</p>}
             {ep.instagram && <a href={ep.instagram} target="_blank" rel="noopener">Watch the reel →</a>}
