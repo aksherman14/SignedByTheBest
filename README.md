@@ -1,8 +1,25 @@
+![Signed by the Best](.github/assets/banner.webp)
+
 # Signed by the Best
 
-Website for the Signed by the Best project: tracking every Panini World Cup 2026 sticker mailed to players for an autograph.
+![Astro](https://img.shields.io/badge/Astro-0b0d1f?logo=astro&logoColor=white) ![three.js](https://img.shields.io/badge/three.js-0b0d1f?logo=threedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-0b0d1f?logo=typescript&logoColor=white) ![Netlify](https://img.shields.io/badge/Netlify-0b0d1f?logo=netlify&logoColor=white)
 
-Built with [Astro](https://astro.build) and three.js. Static site, deployed on Netlify.
+A father and son are mailing every Panini World Cup 2026 sticker to the players for an autograph, one envelope at a time. This site tracks the whole project.
+
+## Features
+
+- **Live tracker** for every team and player sticker, with a status for each letter.
+- **Signed gallery** with holographic cards, front and back scans.
+- **Fan vote** on who gets the next copy of each special sticker, with name checking and a review queue.
+- **3D hero** built with three.js.
+- **Mostly static:** over 1,000 pages generated from JSON, with two small serverless functions for voting.
+
+## Screens
+
+| | |
+|---|---|
+| ![Live tracker](.github/assets/tracker.webp)<br>**Live tracker** | ![Signed gallery](.github/assets/gallery.webp)<br>**Signed gallery** |
+| ![Team page](.github/assets/team.webp)<br>**Team page** | ![Fan vote](.github/assets/vote.webp)<br>**Fan vote** |
 
 ## Run locally
 
@@ -24,7 +41,7 @@ All content lives in `src/data/` and `src/config.ts`. Edit, commit, push. Netlif
 | `src/data/episodes.json` | Episodes (YouTube ID, Instagram link, summary) |
 | `public/signed/` | Scans of signed stickers (reference as `/signed/FILE.jpg`) |
 
-**Sticker statuses:** `not_sent`, `mailed`, `resent`, `signed`, `unsigned`.
+**Sticker statuses:** `unknown` (not logged yet), `not_sent`, `mailed`, `resent`, `signed`, `unsigned`.
 Letters still `mailed`/`resent` after 180 days show as **Lost in the mail** automatically.
 
 ### The checklist
