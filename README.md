@@ -6,6 +6,8 @@
 
 A father and son are mailing every Panini World Cup 2026 sticker to the players for an autograph, one envelope at a time. This site tracks the whole project.
 
+**[Visit the live site](https://dazzling-travesseiro-2db933.netlify.app/)**
+
 ## Features
 
 - **Live tracker** for every team and player sticker, with a status for each letter.
