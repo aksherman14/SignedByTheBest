@@ -23,6 +23,10 @@ A father and son are mailing every Panini World Cup 2026 sticker to the players 
 | ![Live tracker](.github/assets/tracker.webp)<br>**Live tracker** | ![Signed gallery](.github/assets/gallery.webp)<br>**Signed gallery** |
 | ![Team page](.github/assets/team.webp)<br>**Team page** | ![Fan vote](.github/assets/vote.webp)<br>**Fan vote** |
 
+## Built with an AI agent
+
+I set the idea, data and design direction, and a Claude coding agent built the site with me. The commit history shows the changes it co-wrote.
+
 ## Run locally
 
 ```bash
