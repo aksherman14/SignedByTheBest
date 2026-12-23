@@ -4,7 +4,9 @@ The tracker is only worth following if it is true, so data is checked before eve
 
 ```mermaid
 flowchart TD
-    M[Letters mailed<br/>and returned] --> L[Letter logger]
+    K[Sticker verifier] --> AR[Address researcher]
+    AR --> OW[Owner mails<br/>the letters]
+    OW --> L[Letter logger]
     L -->|signed| S[Scan publisher]
     F[Fans suggest names] --> V[Vote researcher]
     V --> A{{Owner approves<br/>each name}}
@@ -23,6 +25,7 @@ flowchart TD
 
 | Step | Starts when | Who | Produces | Gate to pass |
 |---|---|---|---|---|
+| 0. Research | A sticker is chosen | Sticker verifier, Address researcher | Confirmed sticker and an official address | Each has a source, and the address is public |
 | 1. Log | Letters go out or come back | Letter logger | Updated statuses | Every ID is on the checklist |
 | 2. Scan | A sticker comes back signed | Scan publisher | Front and back pictures | No address in view, and the signature is untouched |
 | 3. Research names | Fans suggest new names | Vote researcher | Approve, reject or unsure, with a source | The owner decides in `/admin/votes` |
