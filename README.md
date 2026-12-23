@@ -2,6 +2,8 @@
 
 # Signed by the Best
 
+[![checks](https://github.com/aksherman14/SignedByTheBest/actions/workflows/checks.yml/badge.svg)](https://github.com/aksherman14/SignedByTheBest/actions/workflows/checks.yml) ![Astro](https://img.shields.io/badge/Astro-0B0D1F?logo=astro&logoColor=white) ![three.js](https://img.shields.io/badge/three.js-0B0D1F?logo=threedotjs&logoColor=white) ![Agents](https://img.shields.io/badge/AI%20agents-4-F2C14E)
+
 ![Astro](https://img.shields.io/badge/Astro-0b0d1f?logo=astro&logoColor=white) ![three.js](https://img.shields.io/badge/three.js-0b0d1f?logo=threedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-0b0d1f?logo=typescript&logoColor=white) ![Netlify](https://img.shields.io/badge/Netlify-0b0d1f?logo=netlify&logoColor=white)
 
 A father and son are mailing every Panini World Cup 2026 sticker to the players for an autograph, one envelope at a time. This site tracks the whole project.
@@ -23,9 +25,39 @@ A father and son are mailing every Panini World Cup 2026 sticker to the players 
 | ![Live tracker](.github/assets/tracker.webp)<br>**Live tracker** | ![Signed gallery](.github/assets/gallery.webp)<br>**Signed gallery** |
 | ![Team page](.github/assets/team.webp)<br>**Team page** | ![Fan vote](.github/assets/vote.webp)<br>**Fan vote** |
 
-## Built with an AI agent
+## Built and run with AI agents
 
-I set the idea, data and design direction, and a Claude coding agent built the site with me. The commit history shows the changes it co-wrote.
+I set the idea, data and design direction, and a Claude coding agent built the site with me. The commit history shows the changes it co-wrote. On December 22, 2026 I added four agents for the weekly work.
+
+![Four agents in two stages: record and check](.github/assets/agents.webp)
+
+| Agent | Role | Not allowed to |
+|---|---|---|
+| [Letter logger](.claude/agents/letter-logger.md) | Updates the tracker when letters go out or come back | Publish an address, or guess a date |
+| [Scan publisher](.claude/agents/scan-publisher.md) | Adds front and back scans of signed stickers to the gallery | Retouch a signature, or call it certified |
+| [Vote researcher](.claude/agents/vote-researcher.md) | Checks that names fans suggest are real, relevant and living people | Approve a name, or look up a home address |
+| [Site QA](.claude/agents/site-qa.md) | Tests pages, totals and the vote before release | Edit the site, or vote on the live page |
+
+### From mailbox to live site
+
+```mermaid
+flowchart TD
+    M[Letters mailed<br/>and returned] --> L[Letter logger]
+    L -->|signed| S[Scan publisher]
+    F[Fans suggest names] --> V[Vote researcher]
+    V --> A{{Owner approves<br/>each name}}
+    A --> W[(Vote results)]
+    L --> D[dev branch]
+    S --> D
+    D --> C{{Checks<br/>data, vote rules, build}}
+    C -->|fail| L
+    C -->|pass| Q{{Site QA}}
+    Q -->|problem| S
+    Q -->|pass| O{{Owner merges}}
+    O --> N[Netlify publishes]
+```
+
+[Every step, gate and failure in detail](docs/workflow.md)
 
 ## Run locally
 
@@ -33,6 +65,8 @@ I set the idea, data and design direction, and a Claude coding agent built the s
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # outputs to dist/
+npm run check    # checks the sticker data
+npm test         # checks the fan-vote rules
 ```
 
 ## Updating the data
