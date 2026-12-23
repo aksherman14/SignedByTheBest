@@ -4,11 +4,22 @@
 
 [![checks](https://github.com/aksherman14/SignedByTheBest/actions/workflows/checks.yml/badge.svg)](https://github.com/aksherman14/SignedByTheBest/actions/workflows/checks.yml) ![Astro](https://img.shields.io/badge/Astro-0B0D1F?logo=astro&logoColor=white) ![three.js](https://img.shields.io/badge/three.js-0B0D1F?logo=threedotjs&logoColor=white) ![Agents](https://img.shields.io/badge/AI%20agents-6-F2C14E)
 
-![Astro](https://img.shields.io/badge/Astro-0b0d1f?logo=astro&logoColor=white) ![three.js](https://img.shields.io/badge/three.js-0b0d1f?logo=threedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-0b0d1f?logo=typescript&logoColor=white) ![Netlify](https://img.shields.io/badge/Netlify-0b0d1f?logo=netlify&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-0b0d1f?logo=typescript&logoColor=white) ![Netlify](https://img.shields.io/badge/Netlify-0b0d1f?logo=netlify&logoColor=white)
 
 A father and son are mailing every Panini World Cup 2026 sticker to the players for an autograph, one envelope at a time. This site tracks the whole project.
 
 **[Visit the live site](https://dazzling-travesseiro-2db933.netlify.app/)**
+
+## At a glance
+
+| | |
+|---|---|
+| **The problem** | A father and son are mailing World Cup stickers to players, and every letter needs tracking. |
+| **What this does** | Shows each sticker's status, a gallery of signed ones and a fan vote. |
+| **The team** | 6 agents that research, record and check |
+| **What keeps it safe** | Tests check the data and the vote on every change. |
+| **Who decides** | The owner approves names and merges the site. |
+| **Proof** | The [live site](https://dazzling-travesseiro-2db933.netlify.app/), with over 1,000 pages |
 
 ## Features
 
